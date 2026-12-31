@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review comments · Four towns</title>
+@@THEME@@
+<style>
+main{max-width:920px}section{background:white;padding:clamp(12px,3vw,24px);margin:16px 0;border-radius:16px;border:1px solid #d4dfe0}
+label{font-weight:600}label input, label select{font-weight:400;display:block;margin:6px 0 0}input[type=url]{width:100%}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin:0 6px 0 0;display:inline;accent-color:#154e48}
+.reviewline{padding:13px 0}.reviewline span{display:block;color:#5e6f74;font-size:13px;margin:3px 0 0 26px;font-weight:400}
+#review{margin-top:16px}.pair{display:flex;gap:16px;flex-wrap:wrap}.pair label:last-child{flex:1 1 250px}#download:disabled{cursor:default}.row{margin-top:16px}.fine{margin:9px 0}
+</style>
+<main>
+<div class="mast">Four towns · Private workspace</div>
+<h1>Review a new batch</h1>
+<p>Paste the comments together. Only checked locations, reviewed statuses and an optional public link go into the new map. Names, quotes and house numbers stay out.</p>
+<section>
+<label for="comments">Comments or notes</label>
+<textarea id="comments" spellcheck="false" autocomplete="off" rows="7" placeholder="One comment per line, including street and town where possible"></textarea>
+<div class="pair">
+<label>Town if omitted<select id="town"><option value="">Check all four towns</option></select></label>
+<label>Public discussion link, if available<input id="link" type="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+</div>
+<div class="row"><button id="reviewBtn" class="action">Find places</button><button id="clear">Clear batch</button></div>
+<p class="fine">Runs offline. Use only public discussion links. Omit links to private groups.</p>
+</section>
+<section id="result" hidden>
+<h2>Check each match</h2>
+<p class="fine" id="summary" aria-live="polite"></p>
+<div id="review"></div>
+<p class="warning">This creates a separate snapshot of the checked places. Older reports stay in the earlier map. An omitted location does not mean power returned.</p>
+<div class="row"><button id="download" class="action" disabled>Save new map</button><span id="count" role="status"></span></div>
+<p class="fine">Open the downloaded map to preview the visitor page. Nothing publishes automatically.</p>
+</section>
+</main>
+<script type="application/json" id="template">@@TEMPLATE@@</script>
+<script>
+const $=s=>document.querySelector(s);
+const layout=JSON.parse($('#template').textContent);
+const data=JSON.parse(layout.split('id="base">')[1].split('<')[0]);
+const townIDs=Object.keys(data.towns);
+const fmt=key=>key.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace('Old Towne Road','Olde Towne Road').replace('Martins Landing','Martin’s Landing');
+const endings={st:'street',rd:'road',ave:'avenue',av:'avenue',dr:'drive',ter:'terrace',ln:'lane',cir:'circle',ct:'court',blvd:'boulevard',pl:'place',pkwy:'parkway',hwy:'highway',ext:'extension',sq:'square',lndg:'landing'};
+const normalize=s=>s.toLowerCase().replace(/['’]/g,'').replace(/\bolde towne\b/g,'old towne').replace(/\bedgewood (?:apartment|apt|apts|apart)\b/g,'edgewood apartments').replace(/[^a-z0-9]+/g,' ').replace(/\b[a-z]+\b/g,w=>Object.hasOwn(endings,w)?endings[w]:w).trim();
+const dict=[];
+for(const town of townIDs){
+  $('#town').add(new Option(data.towns[town].name,town));
+  for(const key of Object.keys(data.places[town])){
+    if(!key.includes('|') && key.length>3)dict.push({town,key,name:normalize(key)});
+  }
+}
+const types={
+  ask:['Update requested','Someone asked for an update here. This does not confirm any loss of power.'],
+  report:['Possible outage','A community comment suggests that power was out. May apply only to part of this area.'],
+  mixed:['Restoration unconfirmed','A possible restoration was mentioned without clear confirmation.'],
+  back:['Reported restored','A commenter reported power back at their location. Nearby homes could still be out.'],
+  partial:['Mostly restored','A comment suggests most of the area was restored. Some homes may still be out.'],
+  work:['Repair update','A comment described repair work. Current service is unknown.']
+};
+function guess(s){
+  const q=normalize(s);
+  if(/\?|^\s*(what about|how about|anyone|when|is there|any news)|\b(please update|update please|any updates?|status please)\b/i.test(s))return 'ask';
+  if(/\b(no power|power (is |still |went |is still )?out|out of power|out since|lost power|still out|without (electricity|power)|not (yet )?(back|restored)|hasnt been restored)\b/.test(q))return 'report';
+  if(/\b(will|hope|maybe|expected|should|estimate|estimated|tomorrow|might|soon|wish|would|waiting)\b/.test(q))return '';
+  if(/\b(restored|power (is |just came |came |s )?back|lights (are )?back|power is on|got power back)\b/.test(q)){
+    if(/\b(heard|someone said|think|apparently|rumor)\b/.test(q))return 'mixed';
+    if(/\b(most|mostly|majority)\b/.test(q))return 'partial';
+    return 'back';
+  }
+  if(/\b(repairs?|repairing|replacing poles|crews working)\b/.test(q))return 'work';
+  return '';
+}
+const rows=new Map();
+const reset=()=>{rows.clear();$('#result').hidden=true;$('#review').replaceChildren()};
+$('#comments').oninput=reset;$('#town').onchange=reset;
+$('#clear').onclick=()=>{reset();$('#comments').value='';$('#town').value='';$('#link').value='';$('#comments').focus()};
+function updateCount(){
+  const selected=[...rows.values()].filter(r=>r.box.checked);
+  $('#download').disabled=!selected.length||selected.some(r=>!r.pick.value);
+  $('#count').textContent=selected.length+' selected'+(selected.some(r=>!r.pick.value)?' · Choose a status for each selection':'');
+}
+$('#reviewBtn').onclick=()=>{
+  reset();
+  const lines=$('#comments').value.split(/\r?\n/);
+  let matched=0;
+  lines.forEach((s,i)=>{
+    if(!s.trim())return;
+    const line=' '+normalize(s)+' ';
+    if(/\b(south lynnfield|peabody|stoneham|andover|wakefield|burlington|medford|malden|tewksbury|woburn|melrose|danvers|boston|salem)\b(?! (?:road|street|avenue|drive))/.test(line))return;
+    const local=line.replace(/\bnorth reading\b/g,' nr ');
+    const towns=townIDs.filter(t=>local.includes(' '+(t==='213'?'nr':data.towns[t].name.toLowerCase())+' '));
+    const allowed=towns.length?towns:$('#town').value?[$('#town').value]:townIDs;
+    const hits=dict.filter(d=>allowed.includes(d.town) && line.includes(' '+d.name+' '));
+    const best=hits.filter(m=>!hits.some(n=>n.name!==m.name && (' '+n.name+' ').includes(' '+m.name+' ')));
+    if(!best.length)return;
+    matched++;
+    for(const item of best){
+      const k=item.town+'-'+item.key;
+      if(!rows.has(k))rows.set(k,{...item,lines:[],types:new Set(),ambiguous:false});
+      const row=rows.get(k);
+      row.ambiguous ||= best.length>1||towns.length>1;
+      row.lines.push(i+1);row.types.add(guess(s));
+    }
+  });
+  for(const row of rows.values()){
+    const el=document.createElement('div');el.className='reviewline';
+    const label=document.createElement('label'),box=row.box=document.createElement('input');box.type='checkbox';box.onchange=updateCount;
+    const name=fmt(row.key)+' · '+data.towns[row.town].name;
+    const meta=document.createElement('span');
+    meta.textContent='Line '+row.lines.join(', ')+(row.ambiguous?' · Check location':'')+(row.types.size>1?' · Mixed comments':'');
+    label.append(box,name,meta);
+    const pick=row.pick=document.createElement('select');pick.setAttribute('aria-label','Status for '+name);pick.add(new Option('Choose status',''));
+    for(const [k,[title]] of Object.entries(types))pick.add(new Option(title,k));
+    if(row.types.size===1)pick.value=[...row.types][0];
+    pick.onchange=updateCount;el.append(label,pick);$('#review').append(el);
+  }
+  $('#summary').textContent=matched+' of '+lines.filter(l=>l.trim()).length+' nonempty lines matched local places. Check suggestions against the comments. Add the town and full street name to any missed lines.';
+  $('#result').hidden=false;updateCount();
+};
+$('#download').onclick=()=>{
+  const raw=$('#link').value.trim();
+  let url='';
+  if(raw){
+    try{
+      const link=new URL(raw);
+      if(link.protocol!=='https:'||link.username||link.password)throw Error();
+      for(const key of [...link.searchParams.keys()])if(/^utm_|^fbclid$|^mibextid$|^ref$/i.test(key))link.searchParams.delete(key);
+      url=link.href;
+    }catch{$('#count').textContent='Use a public HTTPS link or leave it blank.';return}
+  }
+  const stamp=new Date().toISOString(),reports=[];
+  for(const row of rows.values()){
+    if(!row.box.checked||!row.pick.value)continue;
+    reports.push([+row.town,row.key,fmt(row.key),row.pick.value,types[row.pick.value][1],url?'Public discussion ↗':'Community comment',url]);
+  }
+  if(!reports.length)return;
+  const safe=JSON.stringify({snapshot:stamp,reports,pasted:true}).replaceAll('<','\\u003c');
+  const blob=new Blob([layout.replace('@@NEXT@@',()=>safe)],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='four-towns-'+stamp.replace(/[:.]/g,'-')+'.html';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),25000);
+};
+</script>
+</html>

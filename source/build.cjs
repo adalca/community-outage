@@ -1,0 +1,84 @@
+const fs = require('node:fs');
+process.chdir(__dirname);
+const read = name => JSON.parse(fs.readFileSync(name, 'utf8').replace(/^\uFEFF/,''));
+const batch = read('reports.json');
+const xy = ([lon,lat]) => [Math.round((lon+71.22)*73700),Math.round((42.616-lat)*100000)];
+const path = a => a.map(xy).flat();
+const data = {towns:{},water:[],roads:{},places:{},names:{}};
+const title = name => name.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+for(const {attributes:{TOWN,TOWN_ID:id},geometry} of read('localtowns.json').features){
+  data.towns[id]={name:title(TOWN),rings:geometry.rings.map(path)};
+  data.places[id]={};
+  const groups = {},names = data.names[id]={};
+  for (const {attributes:{STREETNAME:name,CLASS:level},geometry} of read('localroads-'+id+'-0.json').features){
+    const layer=level>0 && level<4?1:level===4?2:3;
+    const roads = groups[layer] ||= [];
+    for(const p of geometry.paths){
+      const line=path(p);
+      roads.push(line);
+      const named = name && !/^(RAMP|EXIT|UNNAMED|INTERSTATE)/.test(name);
+      (names[layer] ||= []).push(named?name:null);
+      if (named) (data.places[id][name] ||= []).push(line);
+    }
+  }
+  data.roads[id]=groups;
+}
+const center = lines => {
+  const a = lines.flat(), pts=[];
+  for(let i=0;i<a.length;i+=2) pts.push([a[i],a[i+1]]);
+  const mid = [0,1].map(n=>{const values=pts.map(x=>x[n]);return (Math.min(...values)+Math.max(...values))/2});
+  const dist = ([x,y]) => Math.hypot(x-mid[0],y-mid[1]);
+  if (pts.length===2) return mid.map(Math.round);
+  return pts.sort((x,y)=>dist(x)-dist(y))[0];
+};
+for(const dict of Object.values(data.places)){
+  for(const key of Object.keys(dict)) dict[key]=center(dict[key]);
+}
+for(const {attributes:{NAME},geometry} of read('localwater.json').features){
+  for (const ring of geometry.rings){
+    const line=path(ring);
+    if(line.length>22 || NAME) data.water.push(line);
+    if(NAME === 'Martins Pond' || NAME === 'Pillings Pond'){
+      const [x,y]=center([line]);
+      if(x>=0 && x<=17400 && y>=0 && y<=11800) data.places[NAME==='Martins Pond'?213:164][NAME.toUpperCase()]=[x,y];
+    }
+  }
+}
+// Each pair is matched within its own town. Reading and Lynnfield both
+// have a Summer and a Walnut, with different street suffixes and reports.
+function vertices(id,street){
+  const points=[];
+  for(const [level,lines] of Object.entries(data.roads[id])){
+    lines.forEach((line,i)=>{
+      if(data.names[id][level][i]===street)
+        for(let j=0;j<line.length;j+=2)points.push(line.slice(j,j+2));
+    });
+  }
+  return points;
+}
+for(const [id,key] of batch.reports){
+  if(!key.includes('|'))continue;
+  const [a,b]=key.split('|'), matches=new Set(vertices(id,b).map(String));
+  const joint=vertices(id,a).find(p=>matches.has(String(p)));
+  if(!joint)throw Error('No common point for '+id+' '+key);
+  data.places[id][key]=joint;
+}
+// Neighborhood reference only. Grant Road is a separate location.
+data.places[164]['THE GRANT']=data.places[164]['GREY LANE'];
+batch.reports.forEach(([town,key])=>{ if(!data.places[town][key]) throw new Error(key); });
+console.log('Street and landmark entries', Object.values(data.places).reduce((n,d)=>n+Object.keys(d).length,0));
+const inline = obj => JSON.stringify(obj).replaceAll('<','\\u003c');
+const compile=name=>fs.readFileSync(name,'utf8')
+  .replace('@@MAP_JS@@',()=>fs.readFileSync('map.js','utf8'))
+  .replace('@@GEOGRAPHY@@',()=>inline(data)).replace('@@BATCH@@',()=>inline(batch));
+const source=compile('template.html').replace('@@EDITOR_JS@@',()=>fs.readFileSync('editor.js','utf8'));
+fs.writeFileSync('../editor.html',source);
+// Both local and hosted index pages contain just the map for visitors.
+const visitorPage=compile('visitor.html').replace('@@VISITOR_JS@@',()=>fs.readFileSync('visitor.js','utf8'));
+fs.writeFileSync('../index.html',visitorPage);
+fs.mkdirSync('../publish',{recursive:true});
+fs.writeFileSync('../publish/index.html',visitorPage);
+const raw = visitorPage.replace(inline(batch),'@@NEXT@@');
+fs.writeFileSync('../update.html',fs.readFileSync('review.html','utf8')
+  .replace('@@THEME@@',()=>source.match(/<style>[\s\S]*?<\/style>/)[0])
+  .replace('@@TEMPLATE@@',()=>inline(raw)));

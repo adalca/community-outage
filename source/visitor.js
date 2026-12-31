@@ -1,0 +1,175 @@
+const date=$('#date'),info=$('#info'),key=$('#key'),search=$('#search'),results=$('#results');
+date.dateTime=B.latestReport||B.snapshot;
+date.append((B.latestReport?'Latest dated report ':'Updated ')+new Date(date.dateTime).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}));
+const categories={
+  outage:['Outage','#cf432f','<path d="M14 2 4.5 14H11l-1 8 9.5-12H13z" fill="currentColor"/>'],
+  repair:['Repairs','#af630c','<path d="M14 5a6 6 0 0 1 5-1.8l-4.3 4.3 2 2 4.3-4.3a6 6 0 0 1-7.7 7.7L6 20.2a2 2 0 1 1-2.8-2.8l7.3-7.3A6 6 0 0 1 14 5Z" fill="currentColor"/>'],
+  restored:['Restored','#10775b','<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
+  wires:['Wires','#9f203f','<path d="M11 4a1.15 1.15 0 0 1 2 0l9 15a1 1 0 0 1-1 1.5H3A1 1 0 0 1 2 19z" stroke-width="1.9"/><path d="M12 9v4.5M12 17h.01" stroke-width="2.3"/>'],
+  other:['Other','#536e81','<path d="M8 8a4 4 0 1 1 6 3.45c-1.6.9-2 1.15-2 3M12 19h.01" stroke-width="2.7"/>']
+};
+const tags={
+  out:['outage','Outage in RMLD update'],reported:['outage','Outage reported'],report:['outage','Possible outage'],
+  work:['repair','Repair update'],back:['restored','Reported restored'],partial:['restored','Mostly restored'],
+  wire:['wires','Wires reported'],mixed:['other','Restoration unconfirmed'],ask:['other','Update requested'],
+  signal:['other','Traffic signal outage'],reconnect:['other','Reconnection requested']
+};
+const category=r=>tags[r.kind][0];
+const tag=r=>tags[r.kind][1];
+const tone=r=>categories[category(r)][1];
+function symbol(el,group){
+  const [,color,icon]=categories[group];
+  el.style.setProperty('--tone',color);
+  el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>';
+  return el;
+}
+for(const [group,[name]] of Object.entries(categories)){
+  if(!shown.some(r=>category(r)===group))continue;
+  const item=helper('span',name);
+  item.prepend(symbol(helper('span','','symbol'),group));key.append(item);
+}
+function makePin(r){
+  const pin=helper('button','','pin');
+  if(r.members)pin.textContent=r.members.length;
+  else symbol(pin,category(r));
+  return pin;
+}
+// Only group like reports within the same town. A wire report always has its own pin.
+function groupPins(rows,z){
+  const groups=[];
+  for(const row of rows){
+    if(!inFrame(row.xy))continue;
+    const nearby=z<.09&&row.kind!=='wire'&&row!==current&&groups.find(([first])=>
+      first!==current&&first.town===row.town&&category(first)===category(row)&&
+      Math.hypot(first.xy[0]-row.xy[0],first.xy[1]-row.xy[1])*z<36);
+    if(nearby)nearby.push(row);else groups.push([row]);
+  }
+  return groups.map(members=>{
+    if(members.length===1)return members[0];
+    const xy=[0,1].map(i=>members.reduce((sum,m)=>sum+m.xy[i],0)/members.length);
+    return {members,xy,town:members[0].town,kind:members[0].kind};
+  });
+}
+function overlayBounds(){
+  const box=geo.getBoundingClientRect();
+  return [$('.locate'),$('.controls'),key,$('#scale'),$('.credit')].filter(el=>!el.hidden).map(el=>{
+    const b=el.getBoundingClientRect();
+    return [b.left-box.left-4,b.top-box.top-4,b.right-box.left+4,b.bottom-box.top+4];
+  });
+}
+function link(name,url){
+  const a=helper('a',name);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+let previousView=null;
+function dismiss(restore=true){
+  if(restore&&previousView)camera=previousView;
+  previousView=null;current=focusPlace=null;
+  info.hidden=true;key.hidden=false;results.hidden=true;search.value='';
+  if(restore)draw();
+}
+// A town mention has no street coordinates. Use its existing label and
+// search result, and keep it out of all location counts and clusters.
+function townLabel(id,x,y,font){
+  const el=helper('button',townName(id),'town-label');
+  el.style.left=x+'px';el.style.top=y+'px';el.style.font=font;
+  el.setAttribute('aria-label',townName(id)+' community update');
+  el.onclick=e=>{if(e.detail===0)chooseTown(id)};
+  return el;
+}
+function chooseTown(id){
+  dismiss(false);
+  const update=B.townNotes?.[id];
+  if(update){
+    key.hidden=true;info.hidden=false;
+    $('#place').textContent=townName(id);
+    $('#status').textContent='Town update · Unverified';
+    $('#status').style.setProperty('--tone','#416074');
+    $('#note').textContent=update.note;
+    $('.safety').hidden=true;
+    $('#source').replaceChildren(helper('span',update.source));
+    info.scrollTop=0;
+  }
+  camera=fitCamera(id);draw();
+  (update?$('#close'):canvas).focus({preventScroll:true});
+}
+function centerSelection(){
+  const [w,h]=size();
+  const panel=info.getBoundingClientRect(),box=geo.getBoundingClientRect();
+  const side=panel.left-box.left<10&&panel.width<w*.5;
+  const x=side?(w+panel.right-box.left-46)/2:w/2;
+  const y=side?h/2:(panel.top-box.top+58)/2;
+  const z=Math.max(camera.z,clip(w/1550,.38,.78));
+  camera={x:focusPlace.xy[0]+(w/2-x)/z,y:focusPlace.xy[1]+(h/2-y)/z,z};
+}
+function choose(row){
+  if(!previousView)previousView={...camera};
+  focusPlace=row;
+  current=row.kind?row:null;
+  results.hidden=true;search.value='';key.hidden=true;info.hidden=false;
+  $('#place').textContent=row.label+' · '+townName(row.town);
+  $('#status').textContent=current?tag(row):'No report for this street';
+  $('#status').style.setProperty('--tone',current?tone(row):'#416074');
+  $('#note').textContent=row.note||'Power status is unknown.';
+  $('.safety').hidden=row.kind!=='wire';
+  const location=row.key.split('|').map(pretty).join(' & ')+', '+townName(row.town)+', MA';
+  const source=$('#source');source.replaceChildren();
+  if(row.source)source.append(row.url?link(row.source,row.url):helper('span',row.source));
+  source.append(link('Google Maps ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(location)));
+  info.scrollTop=0;centerSelection();draw();
+  $('#close').focus({preventScroll:true});
+}
+$('#close').onclick=()=>{dismiss();canvas.focus({preventScroll:true})};
+const normalize=s=>s.toLowerCase().replace(/['’]/g,'').replace(/\bolde\b/g,'old').replace(/\bapplegate\b/g,'apple gate').replace(/[^a-z0-9]+/g,' ').trim();
+const towns=groupIDs.map(town=>({town,label:townName(town),isTown:true}));
+const reported=new Set(shown.map(r=>r.town+'|'+r.key));
+const places=[...towns,...shown,...catalog.filter(r=>!reported.has(r.town+'|'+r.key))].map(row=>({
+  row,words:normalize([row.label,row.key,townName(row.town)].join(' ')).split(' ')
+}));
+function find(){
+  const q=normalize(search.value);results.replaceChildren();results.hidden=!q;if(!q)return;
+  const terms=q.split(/ +/).map(t=>({rd:'road',dr:'drive',ln:'lane',ct:'court',blvd:'boulevard'})[t]||t);
+  const matches=places.filter(p=>terms.every(t=>p.words.some(word=>word.startsWith(t))));
+  // A search for Reading should open Reading before North Reading.
+  matches.sort((a,b)=>Number(normalize(b.row.label)===q)-Number(normalize(a.row.label)===q));
+  if(!matches.length)results.append(helper('small','No matching street or town.'));
+  for(const {row} of matches.slice(0,14)){
+    const btn=helper('button',row.isTown?row.label:row.label+' · '+townName(row.town));
+    if(row.kind){const status=helper('small',tag(row));status.style.color=tone(row);btn.append(status)}
+    btn.onclick=()=>{
+      search.blur();
+      if(row.isTown)chooseTown(row.town);
+      else choose(row);
+    };
+    results.append(btn);
+  }
+  results.scrollTop=0;
+}
+search.oninput=search.onfocus=find;
+search.onkeydown=e=>{
+  if(!['Enter','ArrowDown'].includes(e.key)||results.hidden)return;
+  const first=results.querySelector('button');
+  if(first){e.preventDefault();e.key==='Enter'?first.click():first.focus()}
+};
+results.onkeydown=e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='ArrowDown')e.target.nextElementSibling?.focus();
+  else (e.target.previousElementSibling||search).focus();
+};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.locate'))results.hidden=true});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.locate'))results.hidden=true});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!results.hidden){search.focus();results.hidden=true;search.value=''}
+  else if(!info.hidden)$('#close').click();
+  else{home();draw()}
+});
+let lastFit=null;
+new ResizeObserver(()=>{
+  const fit=fitCamera('all');
+  if(!camera||camera.z===lastFit?.z)camera=fit;
+  if(previousView&&previousView.z===lastFit?.z)previousView=fit;
+  if(focusPlace)centerSelection();
+  lastFit=fit;draw();
+}).observe(geo);
+draw();

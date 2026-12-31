@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Power outages in the RMLD service area</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17323b;background:#f4f6f6;font:15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button,a{touch-action:manipulation}button{background:white;border:1px solid #c9d4d7;border-radius:9px;padding:9px 13px;font-weight:600}button:hover{background:#eaf2f4}button[aria-pressed=true],.action{color:white;background:#123e49;border-color:#123e49}a{color:#14627a;text-underline-offset:3px}h1,h2,h3,p{margin:0}h1{letter-spacing:-.045em;font-size:clamp(28px,3vw,41px);line-height:1.17;margin:7px 0}h2{font-size:18px}h3{font-size:16px}small,.muted{color:#536972;font-size:13px}
+main{max-width:1400px;margin:auto;padding:24px clamp(14px,3vw,44px)}header,.tools,.row,.key,.mast,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.mast{justify-content:flex-start;gap:7px;color:#176455;font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase}
+header{margin-bottom:18px}.date{text-align:right;font-size:14px}.date b{display:block;font-size:17px}.warning{background:#fcf1d9;border-radius:8px;padding:10px 14px;margin:10px 0;color:#6d440d;font-size:14px}
+.tools{margin:17px 0 13px}.filters{display:flex;flex-wrap:wrap;gap:6px}.filters button,select{padding:8px 11px;font-size:14px}select{background:white;border:1px solid #c9d4d7;border-radius:9px}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);align-items:start;gap:18px}.atlas,aside,details{background:white;border:1px solid #d4dfe0;border-radius:15px;overflow:hidden}.atlas{position:sticky;top:12px}
+#geo{position:relative;background:#e6edef;overflow:hidden;aspect-ratio:1.52}canvas{width:100%;height:100%;display:block}#pins{position:absolute;inset:0;pointer-events:none}.pin,.dot{display:inline-grid;place-items:center;flex:none;line-height:1;height:27px;width:27px;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;color:white;background:var(--tone);border-radius:50%;padding:0}.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;box-shadow:0 1px 4px #183c4c48;border:2px solid white;width:29px;height:29px}.pin:hover,.pin[aria-pressed=true]{background:var(--tone);outline:3px solid #183841;border-color:white;z-index:3}
+.key{justify-content:flex-start;gap:7px 17px;padding:12px 16px;font-size:12px;color:#314e54}.key span{display:inline-flex;align-items:center;gap:5px}.key i{display:inline-block;background:var(--tone);width:10px;height:10px;border-radius:50%}
+#info{padding:15px 17px;border-top:1px solid #e4e9eb}#info p{margin:6px 0 9px}.line{display:flex;align-items:center;gap:9px}.line strong{font-size:16px}.line small{color:var(--tone);font-weight:650}
+aside>.row{padding:13px 16px;border-bottom:1px solid #e2e9ea}#places{max-height:clamp(390px,71vh,840px);overflow:auto;scrollbar-width:thin}
+.town{margin:0;background:#edf2f3;color:#486268;padding:7px 15px;letter-spacing:1px;text-transform:uppercase;font-size:11px;font-weight:750}
+.entry{display:flex;gap:11px;align-items:center;width:100%;text-align:left;border:none;border-radius:0;border-bottom:1px solid #edf0f0;padding:10px 15px;font-size:15px;font-weight:600}
+.entry[aria-pressed=true]{box-shadow:inset 4px 0 var(--tone);background:#eef6f5;color:#17323b}.entry small{display:block;color:var(--tone);font-size:13px;font-weight:600}.entry .arr{margin-left:auto;color:#697e86;font-size:17px}
+.fine{font-size:13px;color:#4e6269;margin:16px 0 0}.fine p{margin:6px 0}footer{border-top:1px solid #d2dcdf;margin-top:17px;padding-top:13px;font-size:13px}footer span{display:flex;gap:14px;flex-wrap:wrap}
+details{padding:12px 16px;margin-top:18px}summary{cursor:pointer;font-weight:600}textarea,input{border:1px solid #c3d0d3;border-radius:7px;padding:8px;background:#fff;max-width:100%;font-size:16px}textarea{width:100%;resize:vertical;display:block;margin:10px 0}details p{margin:10px 0}.reviewline{border-top:1px solid #dae3e5;padding:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.reviewline label{overflow-wrap:anywhere;flex:1 1 220px}.reviewline select{max-width:100%}.action:hover{background:#146351}.action:disabled{opacity:.5;cursor:default}
+@media(max-width:870px){.layout{grid-template-columns:1fr;gap:12px}.atlas{position:static}#places{max-height:none}.date{text-align:left}.date b,.date small{display:inline}.date b{font-size:14px}header{gap:7px}.tools{margin:12px 0}#geo{aspect-ratio:1.39}}
+@media(max-width:530px){main{padding:14px 10px}#geo{aspect-ratio:1.17}.key{padding:9px 11px;gap:5px 12px}#info{padding:11px}.filters button,select{font-size:13px;padding:8px}.pin{width:26px;height:26px;font-size:12px}button{min-height:36px}.pin{min-height:0}.date small{display:block}.mast{font-size:11px}h1{font-size:28px}.warning{font-size:13px;margin-top:6px}header{margin-bottom:8px}}
+main{max-width:1540px;padding-top:16px}header{margin-bottom:12px}h1{font-size:clamp(26px,2.55vw,37px);margin:4px 0}.tools{margin:12px 0}.warning{margin:8px 0;padding:8px 12px}
+.layout{grid-template-columns:minmax(0,2.08fr) minmax(320px,1fr);gap:14px}
+.atlas{overflow:visible;top:4px}#geo{background:#e6edef;height:clamp(405px,60vh,790px);aspect-ratio:auto;touch-action:none;user-select:none;isolation:isolate}
+#map{cursor:grab;outline-offset:-3px}#geo.dragging #map{cursor:grabbing}#geo.placing #map{cursor:crosshair}#geo.placing #pins{pointer-events:none}#geo.placing .pin{pointer-events:none;opacity:.52}
+.mapbar{padding:9px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.mapbar button,#edit button,.controls button,#info button{font-size:14px;padding:8px 12px;line-height:1.4}
+.locate{flex:1 1 180px;position:relative}.locate input{width:100%;padding-left:32px;font-size:15px;min-height:38px}.locate svg{position:absolute;top:11px;left:9px;color:#536972}
+#results{background:white;z-index:8;position:absolute;box-shadow:0 6px 18px #0c2e4033;border-radius:9px;top:calc(100% + 5px);width:100%;max-height:285px;overflow:auto}
+#results button{border:none;text-align:left;width:100%;display:block}#results small{padding:7px 10px;display:block}
+.controls{position:absolute;top:12px;right:12px;display:grid;gap:5px;z-index:6}.controls button{display:grid;place-items:center;padding:0;box-shadow:0 1px 4px #17343b30;width:38px;height:38px;font-size:24px;line-height:1;border-radius:8px}.controls button:disabled{color:#90a2a4}
+#scale{position:absolute;left:10px;bottom:9px;pointer-events:none;background:#ffffffda;font-size:11px;color:#1c444b;line-height:1.45;text-align:center;border:solid #30505a;border-width:0 1.5px 1.5px}
+.pin{touch-action:manipulation;height:30px;width:30px;font-size:13px}#pins{z-index:2}
+#callout{position:absolute;z-index:4;pointer-events:none;padding:7px 12px;max-width:calc(100% - 76px);border:1px solid #b5c8cd;border-radius:10px;background:#fff;box-shadow:0 2px 10px #16384224;line-height:1.3;font-size:14px}
+#callout b,#callout span{display:block}#callout span{font-size:13px;font-weight:600;margin-top:2px}
+#edit{padding:11px 13px;border-bottom:1px solid #c6dbde;background:#eef7f5}
+#edit p{font-size:14px;margin:5px 0}#edit select,#edit input{max-width:100%;font-size:14px;min-width:0}#edit input{flex:1 1 160px}
+.editrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}.tools .actions{display:flex;gap:6px;align-items:center}
+#changes{padding:6px 12px;font-size:13px;color:#134c44;background:#f0f7f3}
+#info{padding:10px 14px}#info .line>div{flex:1}#info p{font-size:14px;margin:5px 0}#info a{font-size:13px}
+.key{border-top:1px solid #e4e9eb;padding:9px 14px;gap:5px 14px}
+button:focus-visible,#map:focus-visible{outline:3px solid #128b94}#places{max-height:calc(clamp(405px,60vh,790px) + 188px)}
+button[hidden],div[hidden]{display:none}
+@media(max-width:870px){.layout{grid-template-columns:1fr}#places{max-height:none}#geo{height:clamp(355px,53svh,590px)}.atlas{scroll-margin-top:3px}}
+@media(max-width:530px){.locate{flex-basis:100%}.mapbar{padding:7px;gap:5px}.mapbar button,#edit button,#info button{padding:7px 9px;font-size:13px}.mapbar input{font-size:16px}.controls{top:8px;right:8px}.controls button{height:36px;width:36px}.pin{width:27px;height:27px;font-size:12px}.tools{gap:7px}.date small:last-child{display:none}.date small{display:inline}.key{font-size:11px}.warning{font-size:12px}.line strong{font-size:14px}header p{font-size:13px}#info .line{flex-wrap:wrap}.filters{gap:4px}#info{padding:9px}main{padding-top:10px}}
+#bulletin{margin:8px 0;border-radius:9px;font-size:14px}#bulletin summary{color:#155b62}#bulletin p{margin:8px 0}
+#wireNote{color:#7b1d1a;background:#fff2ef;padding:8px 12px;font-size:14px;border-radius:8px}#wireNote a{color:inherit;font-weight:600}
+#wireNote span{display:inline-block;margin-right:4px}.time{margin-left:auto;color:#586b74;font-size:12px;font-weight:500;white-space:nowrap}
+.entry .time+.arr{margin-left:0}#places .entry{gap:8px}
+.pin.cluster{font-size:12px;border-radius:9px;box-shadow:0 0 0 3px #37677430,0 1px 5px #12293233}
+#clusterTip{background:#e6edf0;color:#365463;font-weight:600;font-size:12px;text-align:center;padding:7px}
+.tools .filters{flex:1 1 670px}.filters button{font-size:13px;padding:8px 10px}.tools .actions{flex-shrink:0}
+@media(max-width:530px){#wireNote,#bulletin{font-size:12px;padding:7px 9px}.filters button{font-size:12px;padding:6px 8px}.tools .filters{flex-basis:100%}.entry{padding:9px}.entry .time+.arr{display:none}#places .entry{font-size:14px}.entry .time{font-size:11px}}
+header .intro{flex:1 1 540px;min-width:0}
+.intro p{max-width:83ch;color:#37545e;line-height:1.5}
+@media(max-width:870px){header .intro{flex-basis:100%}}
+</style>
+<main>
+<header>
+<div class="intro">
+<h1>Power outages in the RMLD service area</h1>
+<p>This unofficial map tracks outages and restorations based on <strong>unverified community reports</strong> from discussions on sites like Facebook and Reddit.</p>
+</div>
+<div class="date"><small id="batchLabel">Batch received</small> <b id="date"></b><small id="timeNote">Original post times unavailable</small></div>
+</header>
+<p class="warning"><strong>Dec 28 storm and local outages.</strong> <span id="batchSources"></span>Conditions may have changed. A question does not confirm an outage.</p>
+<div id="wireNote" hidden><span><b>Wires reported</b> on Olde Towne Road and Comeau Road.</span> Stay at least 30 feet away from downed lines and <a href="https://www.rmld.com/301/Report-an-Outage" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
+<details id="bulletin" hidden>
+<summary>RMLD update, unanswered questions and map notes</summary>
+<p><b>Repair schedule.</b> RMLD said crews would move to additional outage areas after the listed work. The utility was receiving hundreds of calls per hour and reviewing voicemails. It asked callers to leave a message about their outage. Call immediately about downed wires.</p>
+<p><b>Timing.</b> Estimates and crew plans can change. The utility update’s posting time was not supplied. References to that day or the next morning describe the original plans. Comment times are Eastern.</p>
+<div id="townNotes"></div>
+<p><b>Without a reliable location.</b> A 6:19 PM request asked about Pine Ridge Road, which exists in both Reading and North Reading. A 5:42 PM question referred to an unnamed emergency exit. Neither was pinned. Other commenters asked for a complete outage list, estimates and more frequent updates, raised concerns about frozen pipes and thanked crews.</p>
+<p><b>Approximate matches.</b> The Main Street and Cook pin uses <a href="https://www.wilmingtonma.gov/sites/g/files/vyhlif5221/f/agendas/correspondence_june_10.pdf#page=4" target="_blank" rel="noopener">Wilmington’s Cook Avenue</a>. The update calls it Cook Street. The Grant is shown as a <a href="https://www.lynnfieldma.gov/m/NewsFlash/Home/Detail/234" target="_blank" rel="noopener">Lynnfield neighborhood</a>, with no specific street confirmed. Walnut near Market is matched by street names.</p>
+<p>Some comments cover multiple streets, so pins cannot be added up to count households or independent reports. The map omits names, house numbers and personal details.</p>
+</details>
+<div class="tools">
+<nav class="filters" aria-label="Filter locations"></nav>
+<div class="actions"><select id="town" aria-label="Zoom to town"><option value="all">All four towns</option></select><button id="saveMap">Save map</button></div>
+</div>
+<div class="layout">
+<section class="atlas" aria-label="Area map">
+<div class="mapbar">
+<div class="locate"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L18 18"/></svg>
+<input type="search" id="search" aria-label="Find a street or area in all four towns" placeholder="Find a street or area" autocomplete="off" spellcheck="false"><div id="results" hidden></div></div>
+<button id="add" class="action">＋ Place report</button>
+<button id="undo" hidden>Undo</button>
+<button id="fit">Show all</button>
+</div>
+<div id="changes" role="status" hidden></div>
+<div id="edit" hidden>
+<div class="row"><b id="editTitle"></b><button id="cancel">Cancel</button></div>
+<p id="hint" aria-live="polite"></p>
+<div id="options" hidden><div class="editrow">
+<select id="street" aria-label="Nearest street"></select>
+<select id="kind" aria-label="Report type"><option value="">Choose status</option></select>
+<input id="public" aria-label="Optional public source link" type="url" placeholder="Public link (optional)" autocomplete="off">
+<button class="action" id="accept">Add to map</button>
+</div></div>
+</div>
+<div id="geo">
+<canvas id="map" tabindex="0" aria-label="Street map. Drag to pan, scroll or pinch to zoom. Use arrow keys to pan and plus or minus to zoom."></canvas>
+<div id="pins"></div><div id="callout" hidden></div>
+<div class="controls"><button id="plus" aria-label="Zoom in" title="Zoom in">+</button><button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
+<button id="home" title="Fit map to selection" aria-label="Fit map to selection"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button></div>
+<div id="scale"></div>
+</div>
+<div id="clusterTip" hidden>Tap a + number to see nearby places. Tap a round pin for details.</div>
+<div id="info" aria-live="polite"></div>
+<div class="key" id="key"></div>
+</section>
+<aside><div class="row"><h2 id="n"></h2><small>Approximate locations</small></div><div id="places"></div></aside>
+</div>
+<section class="fine"><p><b>How to read this map</b> &nbsp; Choose a pin or list entry to zoom in. Drag to move, scroll or pinch to zoom. The highlighted street locates a report. Its length does not indicate the extent of an outage. Blank areas have no reports in this batch. Town boundaries include areas outside RMLD service.</p>
+<p id="credit">Sources include the supplied RMLD restoration update, Facebook screenshots and pasted comments. Repeated comments are grouped. Original discussion links were not supplied. Traffic signals are labeled separately.</p></section>
+<footer><span><a href="https://rmldoutages.com/outages" target="_blank" rel="noopener">RMLD outage map ↗</a><a href="https://www.rmld.com/301/Report-an-Outage" target="_blank" rel="noopener">Report to RMLD ↗</a></span><span><button id="viewImage">Save current view</button><button id="save" class="action">Save overview image</button></span></footer>
+<p class="fine">Map data from <a href="https://www.mass.gov/info-details/massgis-data-massgis-massdot-roads" target="_blank" rel="noopener">MassGIS / MassDOT</a> and USGS / MassDEP. This independent project does not send reports to RMLD.</p>
+</main>
+<script type="application/json" id="base">@@GEOGRAPHY@@</script>
+<script type="application/json" id="batch">@@BATCH@@</script>
+<script>
+const cleanDocument='<!doctype html>'+document.documentElement.outerHTML;
+const $=s=>document.querySelector(s);
+const G=JSON.parse($('#base').textContent), B=JSON.parse($('#batch').textContent);
+const statusKey={
+  out:['#ad3329','Out in update'],report:['#99315d','Possible outage'],work:['#96550a','Repair update'],partial:['#12716e','Mostly restored'],
+  mixed:['#70499b','Restoration unconfirmed'],back:['#196242','Reported restored'],ask:['#53697a','Update requested'],
+  wire:['#921425','Wires reported'],reported:['#b33119','Outage reported'],signal:['#39435a','Traffic signals'],reconnect:['#7c4381','Reconnection request']
+};
+const reports=B.reports.map(([town,key,label,kind,note,source,url,xy,edited],i)=>({town,key,label,kind,note,source,url,id:i+1,xy:xy||G.places[town][key],edited}));
+const formatDate=time=>new Date(time).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'});
+const stamp=formatDate(B.snapshot);
+$('#date').textContent=stamp;
+if(B.dated){
+  $('#batchSources').textContent='This snapshot combines Facebook comments with an RMLD update. ';
+  $('#bulletin').hidden=$('#wireNote').hidden=false;
+  $('#timeNote').textContent=B.latestReport?'Latest report · '+formatDate(B.latestReport):'Dec 30 comments · 5:14–8:58 PM ET';
+  for(const [id,update] of Object.entries(B.townNotes||{})){
+    const p=document.createElement('p');
+    p.textContent=G.towns[id].name+' — '+update.note+' ('+update.source+')';
+    $('#townNotes').append(p);
+  }
+}
+if(B.pasted){
+  $('#batchLabel').textContent='Batch reviewed';
+  $('#credit').textContent='Selected from pasted comments. Each batch stands alone. Areas missing from this batch may still be without power.';
+}
+const helper=(tag,txt,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el};
+const townName=id=>G.towns[id].name;
+const filters={'All places':()=>true,'Community':r=>/comment|community|discussion/i.test(r.source),
+  'Outages':r=>['reported','out','wire','report'].includes(r.kind),
+  'RMLD':r=>r.source.startsWith('RMLD'),
+  'Repairs':r=>['work','reconnect'].includes(r.kind),
+  'Restoration':r=>['mixed','partial','back'].includes(r.kind),
+  'Questions':r=>r.kind==='ask','Wires':r=>r.kind==='wire','Signals':r=>r.kind==='signal'};
+let filter='All places',shown=[],current=null;
+const groupIDs=Object.keys(G.towns).sort((a,b)=>townName(a).localeCompare(townName(b)));
+for(const id of groupIDs) $('#town').add(new Option(townName(id),id));
+for(const name of Object.keys(filters)){
+  if(!reports.some(filters[name])&&name!=='All places')continue;
+  const btn=helper('button',name);btn.onclick=()=>{filter=name;resetView()};$('.filters').append(btn);
+}
+$('#town').onchange=()=>resetView();
+const tone=r=>statusKey[r.kind][0];
+const tag=r=>statusKey[r.kind][1];
+const directions=r=> 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.key.includes('|')?r.key.split('|').map(pretty).join(' & '):r.label.replace('Upper ','').replace(' area','').split(' / ')[0])+', '+townName(r.town)+', MA');
+const commentTime=r=>r.source.match(/(\d{1,2}:\d{2}) PM/)?.[1];
+const clip=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+function mapDraw(c,w,h,rows,town,share=false){
+  const t=G.towns[town],all=Object.values(G.towns);
+  const bounds=(t?[t]:all).flatMap(g=>g.rings).flat();
+  const xs=bounds.filter((_,i)=>i%2===0),ys=bounds.filter((_,i)=>i%2===1);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const gap=share?48:w<490?15:24;
+  const z=Math.min((w-2*gap)/(maxX-minX),(h-2*gap)/(maxY-minY));
+  const x=a=>(a-(minX+maxX)/2)*z+w/2, y=b=>(b-(minY+maxY)/2)*z+h/2;
+  c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.fillStyle='#e9eff1';c.fillRect(0,0,w,h);
+  function trace(lines){c.beginPath();for(const p of lines){c.moveTo(x(p[0]),y(p[1]));for(let i=2;i<p.length;i+=2)c.lineTo(x(p[i]),y(p[i+1]))}}
+  for(const g of all){trace(g.rings);c.fillStyle=t && g!==t?'#e8eeee':'#fcfcf7';c.fill('evenodd')}
+  c.save();trace(all.flatMap(g=>g.rings));c.clip();
+  trace(G.water);c.fillStyle='#b4dbea';c.fill('evenodd');
+  for(const level of [3,2,1]){
+    c.strokeStyle=['','#b1c3c6','#c7d3d4','#dce3e2'][level];c.lineWidth=(share?1.7:1)*(t?1.3:1)*[0,1.45,1,.65][level];
+    for(const roads of Object.values(G.roads)){trace(roads[level]||[]);c.stroke()}
+  }
+  c.restore();
+  c.setLineDash(share?[8,5]:[4,3]);c.lineWidth=share?1.9:1;c.strokeStyle='#819ca4';
+  for(const g of all){trace(g.rings);c.stroke()} c.setLineDash([]);
+  const r=share?21:w<510?13:15, fixed=[],points=[],tiny=w<470;
+  const center={164:[12100,7300],213:[11100,1610],246:[8100,9150],342:[3250,3700]};
+  c.textAlign='center';c.textBaseline='middle';
+  const font=share?24:tiny?10:13;
+  c.font='bold '+font+'px Segoe UI, Arial';
+  for(const id of groupIDs){
+    if(t && id!==town)continue;
+    const a=x(center[id][0]),b=y(center[id][1]),label=townName(id);
+    const half=c.measureText(label).width/2;
+    fixed.push({a,b,half});
+    c.fillStyle='#153c49';c.strokeStyle='#fcfcf7';c.lineWidth=font*.44;c.lineJoin='round';c.strokeText(label,a,b);c.fillText(label,a,b);
+  }
+  for(const row of rows){
+    const sx=x(row.xy[0]),sy=y(row.xy[1]);
+    let a,b,ok=false;
+    for(let ring=0;ring<24 && !ok;ring++){
+      const radius=ring*r*.48,n=ring?12*ring:1;
+      for(let j=0;j<n;j++){
+        const theta=j*2*Math.PI/n;
+        a=clip(sx+Math.cos(theta)*radius,r+2,w-r-2);
+        b=clip(sy+Math.sin(theta)*radius,r+2,h-r-2);
+        if(fixed.some(p=>Math.abs(a-p.a)<p.half+r+3 && Math.abs(b-p.b)<r+font*.58+3))continue;
+        if(points.some(p=>Math.hypot(a-p.a,b-p.b)<2*r+3))continue;
+        ok=true;break;
+      }
+    }
+    if(Math.hypot(a-sx,b-sy)>r){
+      c.lineWidth=share?2.5:1.3;c.strokeStyle=tone(row);c.beginPath();c.moveTo(sx,sy);c.lineTo(a,b);c.stroke();
+      c.fillStyle=tone(row);c.beginPath();c.arc(sx,sy,share?4:2.5,0,Math.PI*2);c.fill();
+    }
+    points.push({a,b,row});
+  }
+  if(share)for(const {a,b,row} of points)badge(c,a,b,row,r);
+  c.restore();return points;
+}
+function badge(c,x,y,row,rad){
+  c.beginPath();c.arc(x,y,rad,0,Math.PI*2);c.fillStyle=tone(row);c.fill();c.lineWidth=3;c.strokeStyle='white';c.stroke();
+  c.font='bold '+Math.floor(rad*1.06)+'px Segoe UI, Arial';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(row.id,x,y+.5);
+}
+function choose(row,fromPin=false,zoom=true){
+  if(zoom)endEdit();
+  current=row;
+  for(const el of document.querySelectorAll('[data-id]'))el.setAttribute('aria-pressed',String(+el.dataset.id===row?.id));
+  const info=$('#info');info.replaceChildren();
+  if(!row){info.textContent='No matching places in this batch.';return}
+  const top=helper('div','','line'),desc=helper('div','');
+  top.style.setProperty('--tone',tone(row));
+  desc.append(helper('strong',row.label+' · '+townName(row.town)),helper('br',''),helper('small',tag(row)));
+  const move=helper('button','Move pin');move.onclick=()=>startEdit(row);
+  top.append(helper('span',row.id,'dot'),desc,move);
+  const foot=helper('div','','row'),source=helper(row.url?'a':'small',row.source);
+  if(row.url){source.href=row.url;source.target='_blank';source.rel='noopener noreferrer'}
+  const gm=helper('a','View in Google Maps ↗');gm.href=directions(row);gm.rel='noopener noreferrer';gm.target='_blank';
+  foot.append(source,gm);info.append(top,helper('p',row.note),foot);
+  if(row.edited)info.append(helper('small','Map edit · '+formatDate(row.edited)));
+  if(zoom)focusOn(row);
+  if(fromPin && innerWidth>870){const el=$('.entry[aria-pressed=true]');if(el)$('#places').scrollTop+=el.getBoundingClientRect().top-$('#places').getBoundingClientRect().top-44}
+  if(zoom&&($('#info').getBoundingClientRect().bottom>innerHeight||$('#geo').getBoundingClientRect().top<0))$('#geo').scrollIntoView({block:'start'});
+}
+function render(selected){
+  shown=reports.filter(r=>($('#town').value==='all'||r.town==$('#town').value)&&filters[filter](r));
+  for(const btn of $('.filters').children)btn.setAttribute('aria-pressed',String(btn.textContent===filter));
+  $('#n').textContent=shown.length+(shown.length===1?' place':' places');
+  const list=$('#places');list.replaceChildren();$('#key').replaceChildren();
+  for(const [kind,[color,name]] of Object.entries(statusKey)){
+    if(!shown.some(r=>r.kind===kind))continue;
+    const item=helper('span',name);item.style.setProperty('--tone',color);item.prepend(helper('i',''));$('#key').append(item);
+  }
+  for(const id of groupIDs){
+    const sub=shown.filter(r=>r.town==id);if(!sub.length)continue;
+    list.append(helper('h3',townName(id),'town'));
+    for(const r of sub){
+      const el=helper('button','','entry');el.dataset.id=r.id;el.style.setProperty('--tone',tone(r));const detail=helper('span',r.label);detail.append(helper('small',tag(r)));
+      el.append(helper('span',r.id,'dot'),detail);
+      if(commentTime(r))el.append(helper('span',commentTime(r)+' PM','time'));
+      el.append(helper('span','›','arr'));el.onclick=()=>choose(r);list.append(el);
+    }
+  }
+  list.scrollTop=0;choose(shown.includes(selected)?selected:shown[0],Boolean(selected),false);draw();
+}
+const visitorMode=false;
+@@MAP_JS@@
+
+@@EDITOR_JS@@
+new ResizeObserver(draw).observe($('#geo'));render();
+function makePoster(view=false){
+  const img=document.createElement('canvas'), w=1480;
+  const visible=view?shown.filter(r=>inFrame(r.xy)):shown;
+  const cols=[[],[]];
+  for(const id of groupIDs){
+    const group=visible.filter(r=>r.town==id);if(!group.length)continue;
+    const side=cols[0].length<=cols[1].length?0:1;
+    cols[side].push(townName(id),...group);
+  }
+  const longest=Math.max(...cols.map(a=>a.length)),oneTown=$('#town').value!=='all';
+  const townRows=[];
+  let foot=1188+longest*59;
+  if(oneTown){
+    const ctx=img.getContext('2d');ctx.font='25px Segoe UI, Arial';
+    foot=1246;
+    for(const r of visible){
+      const lines=[''];
+      for(const word of r.note.split(' ')){
+        const line=(lines.at(-1)+' '+word).trim();
+        if(ctx.measureText(line).width>880)lines.push(word);
+        else lines[lines.length-1]=line;
+      }
+      townRows.push({r,y:foot,lines});foot+=Math.max(108,lines.length*32+41);
+    }
+  }
+  img.width=w;img.height=foot+171;
+  const c=img.getContext('2d');
+  function rect(color,x,y,b,h){c.fillStyle=color;c.fillRect(x,y,b,h)}
+  function text(s,x,y,px=28,bold=false,color='#143940',align='left',limit=1320){
+    c.fillStyle=color;c.font=(bold?'bold ':'')+px+'px Segoe UI, Arial';c.textBaseline='middle';c.textAlign=align;c.fillText(s,x,y,limit);
+  }
+  rect('#fff',0,0,w,img.height);rect('#123c47',0,0,w,209);
+  text((oneTown?townName($('#town').value).toUpperCase():'FOUR TOWNS')+'    /    MASSACHUSETTS',56,42,24,true,'#9ee2d3');
+  text('Community power reports',54,106,61,true,'#fff');
+  text('Dec 28 storm & local outages   ·   Unverified   ·   Conditions may have changed',56,168,30,false,'#e1f3f6');
+  text(reports.some(r=>r.edited)?'ORIGINAL BATCH · LOCALLY EDITED':B.pasted?'BATCH REVIEWED':'BATCH RECEIVED',w-54,52,22,true,'#9ee2d3','right');
+  text(stamp,w-54,98,30,true,'white','right',510);
+  c.save();c.translate(0,209);
+  if(view){
+    const scale=Math.min(w/geo.clientWidth,917/geo.clientHeight);
+    rect('#e9eff1',0,0,w,917);
+    c.translate((w-geo.clientWidth*scale)/2,(917-geo.clientHeight*scale)/2);
+    c.scale(scale,scale);
+    c.drawImage(canvas,0,0,geo.clientWidth,geo.clientHeight);
+    for(const pin of pinsOnMap)badge(c,pin.x,pin.y,pin.r,15);
+  }else mapDraw(c,w,917,shown,$('#town').value,true);
+  c.restore();
+  text(filter+'   /   '+($('#town').value==='all'?(view?'Map detail':'All four towns'):townName($('#town').value)),54,1155,24,true);
+  text('Numbers mark approximate locations, not customer counts.',w-54,1155,24,false,'#4f666c','right');
+  if(oneTown){
+    rect('#e9f0f1',42,1189,w-84,55);
+    text('PLACE AND STATUS',54,1216,23,true);
+    text('REPORT DETAILS',540,1216,23,true);
+    for(const {r,y,lines} of townRows){
+      rect('#dfe7e9',52,y,w-104,2);badge(c,73,y+34,r,20);
+      text(r.label,108,y+34,28,true,'#143940','left',402);
+      text(tag(r),108,y+70,25,true,tone(r),'left',402);
+      lines.forEach((line,i)=>text(line,540,y+30+32*i,25,false,'#1e424e','left',882));
+      text(r.source,540,y+30+32*lines.length,21,true,'#5c727a','left',882);
+    }
+    foot+=14;
+  }else for(let j=0;j<2;j++){
+    const left=52+707*j;
+    cols[j].forEach((row,i)=>{
+      const y=1215+i*59;
+      if(typeof row==='string'){rect('#e9f0f1',left-10,y-25,673,51);text(row.toUpperCase(),left+9,y,24,true);return}
+      badge(c,left+19,y,row,20);
+      text(row.label,left+53,y,27,true,'#143940','left',337);
+      const label=!B.pasted && row.key==='COUNTY ROAD'&&row.kind==='out'?'Out · crash':row.kind==='mixed'?'Unconfirmed return':tag(row);
+      text(label,left+650,y,24,true,tone(row),'right',245);
+    });
+  }
+  rect('#edf3f4',0,foot,w,171);
+  text('Requests for updates do not confirm an outage. Repair work may affect only part of a street.',52,foot+34,27,true);
+  text(reports.some(r=>r.edited)?'This copy includes local edits. The timestamp above refers to the original batch only.':B.pasted?'Selected community comments only. Missing areas may still be out. Original post times unavailable.':visible.some(r=>r.kind==='wire')?'Stay at least 30 feet from downed lines. Call RMLD immediately at 781-942-6598.':'RMLD update and community comments. Several pins may refer to the same incident.',52,foot+78,26,false,'#355661');
+  text('Official updates at rmldoutages.com    •    Report outages to RMLD at 781-942-6598',52,foot+126,26,true);
+  text('MassGIS / MassDOT / USGS / MassDEP',w-52,foot+129,18,false,'#46626a','right',338);
+  return img;
+}
+function download(blob,name){
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+$('#save').onclick=()=>makePoster().toBlob(blob=>download(blob,'power-reports.png'));
+$('#viewImage').onclick=()=>{
+  draw(true);
+  const poster=makePoster(true);
+  draw();poster.toBlob(blob=>download(blob,'power-reports-detail.png'));
+};
+if(reports.some(r=>r.edited)){$('#changes').hidden=false;$('#changes').textContent='This copy includes local edits. The timestamp above refers to the original batch.'}
+if(B.pasted)document.querySelectorAll('.filters button').forEach(btn=>{btn.hidden=btn.textContent==='Community'});
+</script>
+</html>

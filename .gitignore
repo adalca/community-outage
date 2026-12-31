@@ -1,0 +1,9 @@
+# Local tools and duplicate page produced by source/build.cjs
+/editor.html
+/update.html
+/publish/
+
+# Image exports and browser test captures
+/power-*.png
+/source/*.png
+node_modules/

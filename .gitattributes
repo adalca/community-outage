@@ -1,0 +1,6 @@
+# Keep the standalone page reproducible across platforms.
+*.html text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+.nojekyll text eol=lf
