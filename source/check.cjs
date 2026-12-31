@@ -13,7 +13,7 @@ const {pathToFileURL}=require('url');
     await p.goto(pathToFileURL(process.cwd()+'/editor.html').href);
     assert.deepEqual(failures,[]);
     const count=require('./reports.json').reports.length;
-    assert.equal(count,48);
+    assert.equal(count,56);
     assert.equal(await p.locator('.pin').count(),count);
     await p.screenshot({path:'source/desktop-check.png'});
     const download=p.waitForEvent('download',{timeout:6000});
@@ -66,11 +66,12 @@ const {pathToFileURL}=require('url');
     await p.locator('#town').selectOption('342');
     assert.equal(await p.locator('.pin').count(),0);
     await p.getByRole('button',{name:'All places'}).click();
-    assert.equal(await p.locator('.pin').count(),5);
+    assert.equal(await p.locator('.pin').count(),9);
     await p.locator('#fit').click();
-    for(const [name,n] of [['Wires',2],['Signals',3],['Outages',15],['RMLD',16]]){
+    for(const [name,n] of [['Wires',2],['Signals',3],['Outages',15],['RMLD',30]]){
       await p.getByRole('button',{name,exact:true}).click();
-      assert.equal(await p.locator('.pin').count(),n,name);
+      const ids=await p.locator('.pin').evaluateAll(pins=>pins.flatMap(pin=>(pin.dataset.members||pin.dataset.id).split(',')));
+      assert.equal(new Set(ids).size,n,name);
     }
     await p.setViewportSize({width:1300,height:960});
     await p.locator('#fit').click();

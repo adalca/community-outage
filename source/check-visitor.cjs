@@ -5,7 +5,9 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 process.chdir(path.dirname(__dirname));
 const app=pathToFileURL(path.resolve('publish/index.html')).href;
-const {reports,townNotes}=require('./reports.json');
+const {reports,townNotes,crewPlan}=require('./reports.json');
+assert.equal(crewPlan.areas.filter(a=>a.tree).length,6);
+assert.equal(crewPlan.areas.filter(a=>!a.tree).length,12);
 assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.html'));
 (async()=>{
   const b=await chromium.launch({channel:'chrome',headless:true});
@@ -38,6 +40,9 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
           if(pin){
             pin.click();
             if($('#note').textContent!==row.note||info.hidden||!hit($('.pin[aria-pressed=true]')))problems.push('Wrong selection '+row.id);
+            const plan=crewAt(row);
+            if(plan&&(!$('#plan').textContent.includes(plan.label)||!$('#status').textContent.includes(plan.tree?'Tree crew planned':'Repairs planned')))problems.push('Wrong crew plan '+row.id);
+            if(row.kind==='wire'&&($('.safety').hidden||category(row)!=='wires'))problems.push('Missing wire warning '+row.id);
             $('#close').click();
           }
           if(clustered)$('#home').click();
@@ -65,6 +70,9 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         assert.equal(await p.locator('#place').innerText(),town);
         assert.equal(await p.locator('#note').innerText(),townNotes[id].note);
         assert.equal(await p.locator('#source').innerText(),townNotes[id].source);
+        const plan=await p.locator('#plan').innerText();
+        assert.ok(plan.includes(crewPlan.notice));
+        for(const area of crewPlan.areas.filter(a=>a.town===id))assert.ok(plan.includes(area.label));
         assert.ok(await p.locator('#home').isVisible());
         assert.equal(await p.locator('.pin[aria-pressed=true]').count(),0);
         await activate('#home');
@@ -74,6 +82,13 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       assert.equal(await p.locator('#note').innerText(),townNotes[213].note);
       await p.screenshot({path:'source/town-'+width+'.png'});
       await activate('#home');
+      for(const [q,expected] of [['Liberty Street','Bancroft & Liberty'],['Shawsheen Ave','Cushing and Wilton'],['Bates North Reading','Bates Avenue'],['Bates Wilmington','Bates Avenue'],['North Main Street Lynnfield','North Main Street'],['Lafayette Reading','Main Street at Lafayette'],['Elm at Orchard','Elm Street at Orchard'],['Oakdale Road','Oakdale Road area'],['Daventry','Daventry Court'],['Comeau Road','Comeau Road & Lakeside']]){
+        await search(q);
+        assert.ok((await p.locator('#plan').innerText()).includes(expected),q);
+        if(q==='Shawsheen Ave')assert.ok(await p.evaluate(()=>crewAt(current).segment.length>4));
+        if(q==='Comeau Road')assert.ok(await p.locator('.safety').isVisible());
+        await activate('#home');
+      }
       await search('Haverhill St Reading');
       assert.match(await p.locator('#note').innerText(),/5:26 AM on Dec 31/);
       assert.match(await p.locator('#source').innerText(),/Boston’s Wicked North Shore/);

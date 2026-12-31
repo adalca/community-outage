@@ -65,6 +65,32 @@ for(const [id,key] of batch.reports){
 }
 // Neighborhood reference only. Grant Road is a separate location.
 data.places[164]['THE GRANT']=data.places[164]['GREY LANE'];
+// RMLD identifies only one block of Shawsheen. Find its actual end
+// intersections in the road data, rather than marking the whole avenue.
+const shawsheen=Object.entries(data.roads[342]).flatMap(([level,lines])=>
+  lines.filter((line,i)=>data.names[342][level][i]==='SHAWSHEEN AVENUE'));
+const ends=['CUSHING DRIVE','WILTON DRIVE'].map(street=>new Set(vertices(342,street).map(String)));
+const block=shawsheen.find(line=>ends.every(set=>set.has(String(line.slice(0,2)))||set.has(String(line.slice(-2)))));
+if(!block)throw Error('Missing Shawsheen block');
+// Lynnfield calls the northern corridor North Main. There is no defined
+// southern limit in the post, so use a reference point without a line.
+const northMain=vertices(164,'MAIN STREET').filter(([,y])=>y<6200).flat();
+if(!northMain.length)throw Error('Missing North Main Street reference');
+for(const area of batch.crewPlan?.areas||[]){
+  for(const key of area.keys){
+    const town=area.mapTown??area.town;
+    const matches=batch.reports.filter(([id,road])=>id===town&&road===key);
+    if(matches.length!==1)throw Error('Expected one pin for '+town+' '+key);
+    if(town===342&&key==='SHAWSHEEN AVENUE'){
+      area.segment=block;
+      data.places[town][key]=center([block]);
+    }
+    if(town===164&&key==='MAIN STREET'){
+      area.pointOnly=true;
+      data.places[town][key]=center([northMain]);
+    }
+  }
+}
 batch.reports.forEach(([town,key])=>{ if(!data.places[town][key]) throw new Error(key); });
 console.log('Street and landmark entries', Object.values(data.places).reduce((n,d)=>n+Object.keys(d).length,0));
 const inline = obj => JSON.stringify(obj).replaceAll('<','\\u003c');

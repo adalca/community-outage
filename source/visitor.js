@@ -1,21 +1,43 @@
 const date=$('#date'),info=$('#info'),key=$('#key'),search=$('#search'),results=$('#results');
-date.dateTime=B.latestReport||B.snapshot;
-date.append((B.latestReport?'Latest dated report ':'Updated ')+new Date(date.dateTime).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}));
+const crewPlan=B.crewPlan;
+const planDay=crewPlan&&new Date(crewPlan.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
+date.dateTime=crewPlan?.date||B.latestReport||B.snapshot;
+if(crewPlan){
+  date.append('RMLD crew plan · '+planDay+', '+crewPlan.date.slice(0,4));
+  $('header p').replaceChildren('This unofficial map combines RMLD’s crew plans with ',helper('strong','unverified community reports'),' of outages and restorations from sites like Facebook and Reddit.');
+}else date.append((B.latestReport?'Latest dated report ':'Updated ')+new Date(date.dateTime).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}));
 const categories={
   outage:['Outage','#cf432f','<path d="M14 2 4.5 14H11l-1 8 9.5-12H13z" fill="currentColor"/>'],
   repair:['Repairs','#af630c','<path d="M14 5a6 6 0 0 1 5-1.8l-4.3 4.3 2 2 4.3-4.3a6 6 0 0 1-7.7 7.7L6 20.2a2 2 0 1 1-2.8-2.8l7.3-7.3A6 6 0 0 1 14 5Z" fill="currentColor"/>'],
+  tree:['Tree crew','#38639b','<path d="M12 2 5 11h3l-5 6h18l-5-6h3z" fill="currentColor"/><path d="M12 17v4" stroke-width="3"/>'],
   restored:['Restored','#10775b','<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
   wires:['Wires','#9f203f','<path d="M11 4a1.15 1.15 0 0 1 2 0l9 15a1 1 0 0 1-1 1.5H3A1 1 0 0 1 2 19z" stroke-width="1.9"/><path d="M12 9v4.5M12 17h.01" stroke-width="2.3"/>'],
   other:['Other','#536e81','<path d="M8 8a4 4 0 1 1 6 3.45c-1.6.9-2 1.15-2 3M12 19h.01" stroke-width="2.7"/>']
 };
 const tags={
   out:['outage','Outage in RMLD update'],reported:['outage','Outage reported'],report:['outage','Possible outage'],
-  work:['repair','Repair update'],back:['restored','Reported restored'],partial:['restored','Mostly restored'],
+  work:['repair','Repair update'],planned:['repair','Planned repairs'],tree:['tree','Planned tree work'],back:['restored','Reported restored'],partial:['restored','Mostly restored'],
   wire:['wires','Wires reported'],mixed:['other','Restoration unconfirmed'],ask:['other','Update requested'],
   signal:['other','Traffic signal outage'],reconnect:['other','Reconnection requested']
 };
-const category=r=>tags[r.kind][0];
-const tag=r=>tags[r.kind][1];
+if(crewPlan){
+  categories.repair[0]='Crew plan';
+  tags.work=['other','Earlier repair update'];
+}
+// Plans and observations are independent. Keep wire and outage symbols
+// visible on streets where work is planned.
+const category=r=>{
+  if(r.members)return r.group;
+  const area=crewAt(r);
+  if(area&&['ask','work','planned','tree'].includes(r.kind))return area.tree?'tree':'repair';
+  return tags[r.kind][0];
+};
+const tag=r=>{
+  const area=crewAt(r);
+  if(!area)return tags[r.kind][1];
+  const status=['wires','outage'].includes(category(r))?tags[r.kind][1]+' · ':'';
+  return status+(area.tree?'Tree crew planned':'Repairs planned')+' · '+planDay;
+};
 const tone=r=>categories[category(r)][1];
 function symbol(el,group){
   const [,color,icon]=categories[group];
@@ -32,6 +54,7 @@ function makePin(r){
   const pin=helper('button','','pin');
   if(r.members)pin.textContent=r.members.length;
   else symbol(pin,category(r));
+  if(crewAt(r)&&['outage','wires'].includes(category(r)))pin.classList.add('also-planned');
   return pin;
 }
 // Only group like reports within the same town. A wire report always has its own pin.
@@ -39,15 +62,16 @@ function groupPins(rows,z){
   const groups=[];
   for(const row of rows){
     if(!inFrame(row.xy))continue;
-    const nearby=z<.09&&row.kind!=='wire'&&row!==current&&groups.find(([first])=>
+    const nearby=z<.09&&row.kind!=='wire'&&row!==current&&!(category(row)==='outage'&&crewAt(row))&&groups.find(([first])=>
       first!==current&&first.town===row.town&&category(first)===category(row)&&
+      !(category(first)==='outage'&&crewAt(first))&&
       Math.hypot(first.xy[0]-row.xy[0],first.xy[1]-row.xy[1])*z<36);
     if(nearby)nearby.push(row);else groups.push([row]);
   }
   return groups.map(members=>{
     if(members.length===1)return members[0];
     const xy=[0,1].map(i=>members.reduce((sum,m)=>sum+m.xy[i],0)/members.length);
-    return {members,xy,town:members[0].town,kind:members[0].kind};
+    return {members,xy,town:members[0].town,group:category(members[0])};
   });
 }
 function overlayBounds(){
@@ -76,13 +100,37 @@ function townLabel(id,x,y,font){
   el.onclick=e=>{if(e.detail===0)chooseTown(id)};
   return el;
 }
+function showPlan(town,row){
+  const box=$('#plan');box.replaceChildren();box.hidden=true;
+  if(!crewPlan)return;
+  const line=(name,text)=>{
+    const item=helper('div','');item.append(helper('strong',name+' '),text);box.append(item);
+  };
+  if(row){
+    const area=crewAt(row);
+    if(area){
+      line('RMLD · '+planDay,area.label+'. No restoration time was given.');
+    }else if(['reported','report','out','wire','reconnect','work'].includes(row.kind)){
+      line('RMLD · '+planDay,'No direct match on the crew list. RMLD said work in unlisted areas was unlikely that day.');
+    }
+  }else{
+    const areas=crewPlan.areas.filter(a=>a.town===+town||a.mapTown===+town);
+    for(const tree of [false,true]){
+      const list=areas.filter(a=>!!a.tree===tree).map(a=>a.label+(a.mapTown?' (listed under '+townName(a.town)+', mapped in '+townName(a.mapTown)+')':''));
+      if(list.length)line(tree?'Tree crews':'Repairs',list.join(' · '));
+    }
+    box.append(helper('small',crewPlan.notice));
+  }
+  box.hidden=!box.childElementCount;
+}
 function chooseTown(id){
   dismiss(false);
   const update=B.townNotes?.[id];
   if(update){
     key.hidden=true;info.hidden=false;
     $('#place').textContent=townName(id);
-    $('#status').textContent='Town update · Unverified';
+    $('#status').textContent=crewPlan?'RMLD crew plan · '+planDay:'Town update · Unverified';
+    showPlan(id);
     $('#status').style.setProperty('--tone','#416074');
     $('#note').textContent=update.note;
     $('.safety').hidden=true;
@@ -109,9 +157,11 @@ function choose(row){
   $('#place').textContent=row.label+' · '+townName(row.town);
   $('#status').textContent=current?tag(row):'No report for this street';
   $('#status').style.setProperty('--tone',current?tone(row):'#416074');
+  showPlan(row.town,row);
   $('#note').textContent=row.note||'Power status is unknown.';
   $('.safety').hidden=row.kind!=='wire';
-  const location=row.key.split('|').map(pretty).join(' & ')+', '+townName(row.town)+', MA';
+  const area=crewAt(row);
+  const location=area?.segment||area?.pointOnly?(42.616-row.xy[1]/100000)+','+(row.xy[0]/73700-71.22):row.key.split('|').map(pretty).join(' & ')+', '+townName(row.town)+', MA';
   const source=$('#source');source.replaceChildren();
   if(row.source)source.append(row.url?link(row.source,row.url):helper('span',row.source));
   source.append(link('Google Maps ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(location)));
@@ -123,14 +173,16 @@ const normalize=s=>s.toLowerCase().replace(/['’]/g,'').replace(/\bolde\b/g,'ol
 const towns=groupIDs.map(town=>({town,label:townName(town),isTown:true}));
 const reported=new Set(shown.map(r=>r.town+'|'+r.key));
 const places=[...towns,...shown,...catalog.filter(r=>!reported.has(r.town+'|'+r.key))].map(row=>({
-  row,words:normalize([row.label,row.key,townName(row.town)].join(' ')).split(' ')
+  row,words:normalize([row.label,row.key,townName(row.town),row.kind&&crewAt(row)?.mapTown?townName(crewAt(row).town):'',row.key==='ELM STREET'?'upper':''].join(' ')).split(' ')
 }));
 function find(){
   const q=normalize(search.value);results.replaceChildren();results.hidden=!q;if(!q)return;
-  const terms=q.split(/ +/).map(t=>({rd:'road',dr:'drive',ln:'lane',ct:'court',blvd:'boulevard'})[t]||t);
+  const terms=q.replace(/\bat\b/g,' ').trim().split(/ +/).map(t=>({rd:'road',dr:'drive',ln:'lane',ct:'court',blvd:'boulevard'})[t]||t);
   const matches=places.filter(p=>terms.every(t=>p.words.some(word=>word.startsWith(t))));
-  // A search for Reading should open Reading before North Reading.
-  matches.sort((a,b)=>Number(normalize(b.row.label)===q)-Number(normalize(a.row.label)===q));
+  // Prefer a named town, then relevant reports (including intersections)
+  // over a catalog street that has no report on its own.
+  const rank=({row})=>(row.isTown?4:row.kind?2:0)+Number(normalize(row.label)===q);
+  matches.sort((a,b)=>rank(b)-rank(a));
   if(!matches.length)results.append(helper('small','No matching street or town.'));
   for(const {row} of matches.slice(0,14)){
     const btn=helper('button',row.isTown?row.label:row.label+' · '+townName(row.town));

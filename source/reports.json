@@ -1,7 +1,31 @@
 {
-  "snapshot": "2026-12-31T07:41:17-05:00",
+  "snapshot": "2026-12-31T08:56:50-05:00",
   "latestReport": "2026-12-31T05:26:00-05:00",
   "dated": true,
+  "crewPlan": {
+    "date": "2026-12-31",
+    "notice": "RMLD said plans could change, restoration was not guaranteed and work in unlisted areas was unlikely on Dec 31.",
+    "areas": [
+      {"town":342,"label":"Bancroft & Liberty streets","keys":["BANCROFT STREET|LIBERTY STREET"]},
+      {"town":342,"label":"Shawsheen Avenue between Cushing and Wilton drives","keys":["SHAWSHEEN AVENUE"]},
+      {"town":342,"label":"Wilton Drive","keys":["WILTON DRIVE"]},
+      {"town":213,"label":"Comeau Road & Lakeside Boulevard","keys":["COMEAU ROAD","LAKESIDE BOULEVARD"]},
+      {"town":213,"mapTown":342,"label":"Bates Avenue west of Old Andover Road","keys":["BATES AVENUE"]},
+      {"town":213,"label":"Oakdale Road area","keys":["LEE ROAD|OAKDALE ROAD"]},
+      {"town":164,"label":"North Main Street","keys":["MAIN STREET"]},
+      {"town":164,"label":"Highland Avenue","keys":["HIGHLAND AVENUE"]},
+      {"town":164,"label":"Apple Hill area","keys":["APPLE HILL LANE"]},
+      {"town":164,"label":"Daventry Court & Durham Drive","keys":["DURHAM DRIVE|DAVENTRY COURT"]},
+      {"town":246,"label":"Eastway","keys":["EASTWAY"]},
+      {"town":246,"label":"Haverhill Street","keys":["HAVERHILL STREET"]},
+      {"town":342,"tree":true,"label":"Clifton Street","keys":["CLIFTON STREET"]},
+      {"town":342,"tree":true,"label":"Lincoln Street","keys":["LINCOLN STREET"]},
+      {"town":213,"tree":true,"label":"Elm Street","keys":["ELM STREET"]},
+      {"town":213,"tree":true,"label":"Elm Street at Orchard Drive","keys":["ELM STREET|ORCHARD DRIVE"]},
+      {"town":213,"tree":true,"label":"Orchard Drive","keys":["ORCHARD DRIVE"]},
+      {"town":246,"tree":true,"label":"Main Street at Lafayette Road","keys":["MAIN STREET|LAFAYETTE ROAD"]}
+    ]
+  },
   "townNotes": {
     "164": {
       "note": "A commenter reported that some Lynnfield neighborhoods were still without power. They did not name any streets or identify the utility.",
@@ -29,7 +53,7 @@
     [164,"BIRCH ROAD","Birch Road / Pillings Pond","ask","The commenter asked about the Pillings Pond area and Birch Road. The pond name points to Lynnfield. No power status was given.","Comment · Dec 30, 5:23 PM"],
     [213,"MARTINS LANDING","Martin’s Landing","mixed","RMLD reported more extensive damage, active repairs and a revised 9 PM estimate. A commenter heard from a relative that power was back. The estimate has passed and restoration across the complex remains unconfirmed.","RMLD update + comment · Dec 30, 7:07 PM"],
     [213,"EDGEWOOD APARTMENTS","Edgewood Apartments","ask","Nine comments about the Lowell Road complex asked for updates or described cold conditions. At 7:09 and 7:40 PM, people asked if power had returned. No reply in this batch confirmed building status.","9 comments · Dec 30, 5:14–7:40 PM"],
-    [213,"ELM STREET","Upper Elm Street","ask","A commenter requested news for upper Elm Street. This pin represents the street generally. The specific question at Duane Drive has its own pin.","Comment · Dec 30, 5:17 PM"],
+    [213,"ELM STREET","Elm Street","ask","A commenter requested news for upper Elm Street. RMLD did not specify which homes on Elm Street would be affected.","Comment · Dec 30, 5:17 PM"],
     [213,"SULLIVAN ROAD","Sullivan Road","ask","A commenter asked whether the Martins Pond area included Sullivan Road. Coverage was not confirmed.","Comment · Dec 30, 5:28 PM"],
     [213,"MARTINS POND","Martins Pond","ask","A commenter said the utility post changed the area name from Martins Pond to Martin’s Landing. Others asked about coverage at the pond and nearby streets. The 9 PM estimate belongs to the Landing only.","Comments · Dec 30, 5:21, 6:04 & 6:13 PM + undated correction"],
     [246,"HAVERHILL STREET","Haverhill Street area","work","At 5:26 AM on Dec 31, a commenter reported several poles down on the 400 block. A Dec 30 comment at 10:45 PM described closures at several points that day. Neither confirmed power status. RMLD had said Verizon would replace three poles before RMLD could reattach its equipment.","RMLD update + comments · Boston’s Wicked North Shore"],
@@ -39,10 +63,10 @@
     [246,"TAMARACK ROAD","Tamarack Road","ask","A resident requested an update for this road in Reading.","Comment · Dec 30, 5:35 PM"],
     [342,"MAIN STREET|COOK AVENUE","Main St / Cook area","work","Crews were on the way, with an estimate to follow assessment. The update names Cook Street. Wilmington lists Cook Avenue off Main Street, so this intersection is a tentative match.","RMLD update · approximate match"],
     [342,"WILTON DRIVE","Wilton Drive","work","RMLD grouped Wilton and Bancroft together. It gave no restoration estimate and cautioned that the outage could extend into December 31.","RMLD update · posting time unknown"],
-    [342,"BANCROFT STREET","Bancroft Street","work","RMLD grouped Bancroft and Wilton together. It gave no restoration estimate and cautioned that the outage could extend into December 31.","RMLD update · posting time unknown"],
+    [342,"BANCROFT STREET|LIBERTY STREET","Bancroft St & Liberty St","work","An earlier RMLD update grouped Wilton and Bancroft together and cautioned that the outage could extend into Dec 31.","RMLD update · posting time unknown"],
     [342,"HATHAWAY ROAD","Hathaway Road","back","RMLD listed Hathaway in Wilmington as restored.","RMLD update · posting time unknown"],
     [164,"WALNUT STREET|MARKET STREET","Walnut St near Market St","back","A resident reported power back near Market Street. The street pairing suggests Lynnfield. This is a local report only.","Comment · Dec 30, 8:58 PM"],
-    [164,"DURHAM DRIVE","Durham Drive","ask","A comment named this street but did not describe its power status.","Comment · Dec 30, 6:58 PM"],
+    [164,"DURHAM DRIVE|DAVENTRY COURT","Daventry Ct & Durham Dr","ask","An earlier comment mentioned Durham Drive without describing power status.","Comment · Dec 30, 6:58 PM"],
     [164,"APPLE HILL LANE","Apple Hill area","reported","A commenter reported the Apple Hill neighborhood without power and missing from the update. The pin is an area reference. The same comment requested several individual reconnections elsewhere in town.","Comment · Dec 30, 7:02 PM"],
     [164,"RUSSET LANE","Russet Lane","reconnect","One comment listed two homes awaiting reconnection after repeated calls over more than a day. The report also covered Chatham, Keniston and Baldwin.","Comment · Dec 30, 7:02 PM"],
     [164,"CHATHAM WAY","Chatham Way","reconnect","One comment asked crews to return at 5:49 PM. A second comment at 7:02 PM described an urgent reconnection request after repeated calls. No individual home is identified.","Comments · Dec 30, 5:49 & 7:02 PM"],
@@ -57,7 +81,7 @@
     [213,"ROACH CIRCLE","Roach Circle","ask","A single Martins Pond question included this circle and four other streets. No restoration status was supplied.","Comment · Dec 30, 6:13 PM"],
     [213,"FLASH ROAD","Flash Road","ask","A single Martins Pond question included this road and four other streets. No restoration status was supplied.","Comment · Dec 30, 6:13 PM"],
     [213,"ELM STREET|DUANE DRIVE","Elm St & Duane Dr","ask","A resident requested a restoration estimate specifically at this intersection. The comment did not provide a time.","Comment · Dec 30, 5:59 PM"],
-    [213,"LEE ROAD|OAKDALE ROAD","Lee Road & Oakdale Road","ask","At 5:22 PM a Lee Road commenter described cold homes and asked for help. A 7:01 PM comment asked about both Oakdale and Lee. No restoration was confirmed.","Comments · Dec 30, 5:22 & 7:01 PM"],
+    [213,"LEE ROAD|OAKDALE ROAD","Oakdale Road area near Lee Rd","ask","RMLD named the Oakdale Road area without specifying Lee Road. Earlier comments described cold homes on Lee Road and asked about both streets.","Comments · Dec 30, 5:22 & 7:01 PM"],
     [246,"ORANGE STREET|BELMONT STREET","Orange St & Belmont St","ask","Separate questions named Belmont Street at 6:14 PM and Orange Street at 6:27 PM. A third asked about both at 7:18 PM. The intersection marks the area.","Comments · Dec 30, 6:14, 6:27 & 7:18 PM"],
     [246,"DEBORAH DRIVE","Deborah Drive","reported","A Dec 30 post reported all of Deborah Drive and Apple Gate Lane without power since 1 PM on Dec 29. A later comment also mentioned Covey Hill Road. Both said the outage was missing from RMLD’s map despite multiple reports.","Reading Parents Network / Reading Community Network post and separate comment · Dec 30, 7:00 and 7:49 PM ET"],
     [246,"APPLE GATE LANE","Apple Gate Lane","reported","A Dec 30 post reported all of Apple Gate Lane (written as Applegate Lane) and Deborah Drive without power since 1 PM on Dec 29. A later comment also mentioned Covey Hill Road. Both said the outage was missing from RMLD’s map despite multiple reports.","Reading Parents Network / Reading Community Network post and separate comment · Dec 30, 7:00 and 7:49 PM ET"],
@@ -68,6 +92,14 @@
     [246,"MAIN STREET","Main Street","signal","RMLD was investigating traffic lights on Ash, Haven and Main. This marker covers a street, not a specific signal or household.","RMLD update · posting time unknown"],
     [342,"MASSACHUSETTS AVENUE","Massachusetts Avenue","reported","A resident reported no power at one address on Massachusetts Avenue. The pin represents the street and does not imply an outage along its full length.","Comment · Dec 30, 5:58 PM"],
     [246,"MARLA LANE","Marla Lane","reported","A post reported some homes on Marla Lane without power since 1 PM on Dec 29. The same post covered Apple Gate Lane and Deborah Drive and said the outage was missing from RMLD’s map despite multiple reports.","Reading Parents Network / Reading Community Network · Dec 30, 7 PM ET"],
-    [213,"SOUTHWICK ROAD","Southwick Road","reported","A commenter reported an outage on parts of Southwick Road. They said at least 36 hours had passed since their first report and the outage still did not appear on RMLD’s map.","Reading Parents Network / Reading Community Network · Reply time unknown"]
+    [213,"SOUTHWICK ROAD","Southwick Road","reported","A commenter reported an outage on parts of Southwick Road. They said at least 36 hours had passed since their first report and the outage still did not appear on RMLD’s map.","Reading Parents Network / Reading Community Network · Reply time unknown"],
+    [342,"SHAWSHEEN AVENUE","Shawsheen Ave · Cushing to Wilton","planned","RMLD named only the stretch between Cushing Drive and Wilton Drive.","RMLD · Dec 31 restoration update"],
+    [342,"BATES AVENUE","Bates Avenue","planned","RMLD listed Bates Avenue west of Old Andover Road under North Reading. The road map places it on the Wilmington side of the town line.","RMLD · Dec 31 restoration update"],
+    [164,"MAIN STREET","North Main Street","planned","The pin marks the northern part of Main Street in Lynnfield. RMLD did not specify exact limits.","RMLD · Dec 31 restoration update"],
+    [342,"CLIFTON STREET","Clifton Street","tree","RMLD listed tree work here without giving a time for electrical repairs.","RMLD · Dec 31 restoration update"],
+    [342,"LINCOLN STREET","Lincoln Street","tree","The tree crew list names Lincoln Street in Wilmington.","RMLD · Dec 31 restoration update"],
+    [213,"ELM STREET|ORCHARD DRIVE","Elm St & Orchard Dr","tree","RMLD specifically named this intersection as well as both streets.","RMLD · Dec 31 restoration update"],
+    [213,"ORCHARD DRIVE","Orchard Drive","tree","RMLD also named the intersection of Orchard Drive and Elm Street.","RMLD · Dec 31 restoration update"],
+    [246,"MAIN STREET|LAFAYETTE ROAD","Main St & Lafayette Rd","tree","RMLD listed this intersection for tree work. The earlier traffic signal report on Main Street is separate.","RMLD · Dec 31 restoration update"]
   ]
 }

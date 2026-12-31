@@ -70,7 +70,7 @@ header .intro{flex:1 1 540px;min-width:0}
 <div id="wireNote" hidden><span><b>Wires reported</b> on Olde Towne Road and Comeau Road.</span> Stay at least 30 feet away from downed lines and <a href="https://www.rmld.com/301/Report-an-Outage" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
 <details id="bulletin" hidden>
 <summary>RMLD update, unanswered questions and map notes</summary>
-<p><b>Repair schedule.</b> RMLD said crews would move to additional outage areas after the listed work. The utility was receiving hundreds of calls per hour and reviewing voicemails. It asked callers to leave a message about their outage. Call immediately about downed wires.</p>
+<p><b>Dec 31 crew plan.</b> RMLD said tree debris and extensive damage were slowing repairs. Mutual aid crews were helping. RMLD said work in unlisted areas was unlikely on Dec 31 and could not guarantee restoration in listed areas. Staff review messages and outage forms, but high call volume limits non-emergency callbacks.</p>
 <p><b>Timing.</b> Estimates and crew plans can change. The utility update’s posting time was not supplied. References to that day or the next morning describe the original plans. Comment times are Eastern.</p>
 <div id="townNotes"></div>
 <p><b>Without a reliable location.</b> A 6:19 PM request asked about Pine Ridge Road, which exists in both Reading and North Reading. A 5:42 PM question referred to an unnamed emergency exit. Neither was pinned. Other commenters asked for a complete outage list, estimates and more frequent updates, raised concerns about frozen pipes and thanked crews.</p>
@@ -126,6 +126,7 @@ const cleanDocument='<!doctype html>'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const G=JSON.parse($('#base').textContent), B=JSON.parse($('#batch').textContent);
 const statusKey={
+  planned:['#96550a','Planned repairs'],tree:['#38639b','Tree crew planned'],
   out:['#ad3329','Out in update'],report:['#99315d','Possible outage'],work:['#96550a','Repair update'],partial:['#12716e','Mostly restored'],
   mixed:['#70499b','Restoration unconfirmed'],back:['#196242','Reported restored'],ask:['#53697a','Update requested'],
   wire:['#921425','Wires reported'],reported:['#b33119','Outage reported'],signal:['#39435a','Traffic signals'],reconnect:['#7c4381','Reconnection request']
@@ -135,9 +136,9 @@ const formatDate=time=>new Date(time).toLocaleString('en-US',{month:'short',day:
 const stamp=formatDate(B.snapshot);
 $('#date').textContent=stamp;
 if(B.dated){
-  $('#batchSources').textContent='This snapshot combines Facebook comments with an RMLD update. ';
+  $('#batchSources').textContent='This snapshot combines Facebook comments with RMLD updates. ';
   $('#bulletin').hidden=$('#wireNote').hidden=false;
-  $('#timeNote').textContent=B.latestReport?'Latest report · '+formatDate(B.latestReport):'Dec 30 comments · 5:14–8:58 PM ET';
+  $('#timeNote').textContent=B.latestReport?'Latest timed comment · '+formatDate(B.latestReport):'Dec 30 comments · 5:14–8:58 PM ET';
   for(const [id,update] of Object.entries(B.townNotes||{})){
     const p=document.createElement('p');
     p.textContent=G.towns[id].name+' — '+update.note+' ('+update.source+')';
@@ -152,8 +153,8 @@ const helper=(tag,txt,cls='')=>{const el=document.createElement(tag);el.classNam
 const townName=id=>G.towns[id].name;
 const filters={'All places':()=>true,'Community':r=>/comment|community|discussion/i.test(r.source),
   'Outages':r=>['reported','out','wire','report'].includes(r.kind),
-  'RMLD':r=>r.source.startsWith('RMLD'),
-  'Repairs':r=>['work','reconnect'].includes(r.kind),
+  'RMLD':r=>r.source.startsWith('RMLD')||crewAt(r),
+  'Repairs':r=>['work','reconnect'].includes(r.kind)||crewAt(r),
   'Restoration':r=>['mixed','partial','back'].includes(r.kind),
   'Questions':r=>r.kind==='ask','Wires':r=>r.kind==='wire','Signals':r=>r.kind==='signal'};
 let filter='All places',shown=[],current=null;
@@ -164,8 +165,13 @@ for(const name of Object.keys(filters)){
   const btn=helper('button',name);btn.onclick=()=>{filter=name;resetView()};$('.filters').append(btn);
 }
 $('#town').onchange=()=>resetView();
-const tone=r=>statusKey[r.kind][0];
-const tag=r=>statusKey[r.kind][1];
+const displayKind=r=>crewAt(r)&&['work','ask'].includes(r.kind)?(crewAt(r).tree?'tree':'planned'):r.kind;
+const tone=r=>statusKey[displayKind(r)][0];
+const tag=r=>statusKey[displayKind(r)][1];
+function detailNote(r){
+  const area=crewAt(r);
+  return area?'RMLD’s Dec 31 '+(area.tree?'tree crew':'repair')+' plan includes '+area.label+'. No restoration time was given. '+r.note:r.note;
+}
 const directions=r=> 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.key.includes('|')?r.key.split('|').map(pretty).join(' & '):r.label.replace('Upper ','').replace(' area','').split(' / ')[0])+', '+townName(r.town)+', MA');
 const commentTime=r=>r.source.match(/(\d{1,2}:\d{2}) PM/)?.[1];
 const clip=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -242,7 +248,7 @@ function choose(row,fromPin=false,zoom=true){
   const foot=helper('div','','row'),source=helper(row.url?'a':'small',row.source);
   if(row.url){source.href=row.url;source.target='_blank';source.rel='noopener noreferrer'}
   const gm=helper('a','View in Google Maps ↗');gm.href=directions(row);gm.rel='noopener noreferrer';gm.target='_blank';
-  foot.append(source,gm);info.append(top,helper('p',row.note),foot);
+  foot.append(source,gm);info.append(top,helper('p',detailNote(row)),foot);
   if(row.edited)info.append(helper('small','Map edit · '+formatDate(row.edited)));
   if(zoom)focusOn(row);
   if(fromPin && innerWidth>870){const el=$('.entry[aria-pressed=true]');if(el)$('#places').scrollTop+=el.getBoundingClientRect().top-$('#places').getBoundingClientRect().top-44}
@@ -254,7 +260,7 @@ function render(selected){
   $('#n').textContent=shown.length+(shown.length===1?' place':' places');
   const list=$('#places');list.replaceChildren();$('#key').replaceChildren();
   for(const [kind,[color,name]] of Object.entries(statusKey)){
-    if(!shown.some(r=>r.kind===kind))continue;
+    if(!shown.some(r=>displayKind(r)===kind))continue;
     const item=helper('span',name);item.style.setProperty('--tone',color);item.prepend(helper('i',''));$('#key').append(item);
   }
   for(const id of groupIDs){
@@ -291,7 +297,7 @@ function makePoster(view=false){
     foot=1246;
     for(const r of visible){
       const lines=[''];
-      for(const word of r.note.split(' ')){
+      for(const word of detailNote(r).split(' ')){
         const line=(lines.at(-1)+' '+word).trim();
         if(ctx.measureText(line).width>880)lines.push(word);
         else lines[lines.length-1]=line;

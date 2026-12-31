@@ -3,6 +3,9 @@
 const geo=$('#geo'),canvas=$('#map'),context=canvas.getContext('2d');
 const pretty=key=>key.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase()).replace('Old Towne Road','Olde Towne Road').replace('Martins Landing','Martin’s Landing');
 const streets=[],historyStack=[];
+function crewAt(row){
+  return B.crewPlan?.areas.find(a=>(a.mapTown??a.town)===+row.town&&a.keys.includes(row.key));
+}
 const catalog=groupIDs.flatMap(town=>Object.entries(G.places[town]).filter(([key])=>!key.includes('|')).map(([key,xy])=>({town:Number(town),key,xy,label:pretty(key)})));
 function bounds(paths){
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
@@ -164,9 +167,12 @@ function draw(exporting=false){
     }
   }
   const target=edit?.at||focusPlace;
-  if(target && detail){
+  const plan=target?.kind&&crewAt(target);
+  if(target && detail&&!plan?.pointOnly){
     const keys=target.key.split('|');
-    c.beginPath();for(const s of visible)if(s.town===+target.town&&keys.includes(s.key))trace(s.line);
+    c.beginPath();
+    if(plan?.segment)trace(plan.segment);
+    else for(const s of visible)if(s.town===+target.town&&keys.includes(s.key))trace(s.line);
     c.lineWidth=clip(9*z,4.5,13);c.strokeStyle='#118897';c.stroke();
   }
   c.restore();
@@ -197,7 +203,11 @@ function draw(exporting=false){
   }
   const radius=visitorMode?(w<355?13:15):w<530?14:16;
   let ordered=shown.slice().sort((a,b)=>Number(b===focusPlace)-Number(a===focusPlace));
-  if(visitorMode)ordered=groupPins(ordered,z);
+  if(visitorMode){
+    // A large cluster can still fit at a low zoom on small screens.
+    // Keep its pins separate until the visitor zooms out again.
+    if(!camera.expandedAt||z<camera.expandedAt)ordered=groupPins(ordered,z);
+  }
   else if(exporting!==true&&z<.034&&shown.length>16){
     const groups=[];
     for(const row of ordered.filter(r=>inFrame(r.xy))){
@@ -241,6 +251,7 @@ function draw(exporting=false){
         const span=Math.max(...r.members.map(a=>Math.hypot(a.xy[0]-r.xy[0],a.xy[1]-r.xy[1])));
         if(visitorMode)dismiss(false);
         camera={x:r.xy[0],y:r.xy[1],z:Math.min(.68,Math.min(w-90,h-90)/Math.max(2*span,1))};
+        if(visitorMode)camera.expandedAt=camera.z;
         focusPlace=null;draw();
       };
       pins.append(pin);continue;
