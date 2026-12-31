@@ -1,6 +1,6 @@
 {
-  "snapshot": "2026-12-31T08:56:50-05:00",
-  "latestReport": "2026-12-31T05:26:00-05:00",
+  "snapshot": "2026-12-31T11:32:45-05:00",
+  "latestReport": "2026-12-31T10:46:00-05:00",
   "dated": true,
   "crewPlan": {
     "date": "2026-12-31",
@@ -28,16 +28,16 @@
   },
   "townNotes": {
     "164": {
-      "note": "A commenter reported that some Lynnfield neighborhoods were still without power. They did not name any streets or identify the utility.",
-      "source": "Boston’s Wicked North Shore · Dec 30, 10:28 PM ET"
+      "note": "A Dec 31 comment reported homes still without power on Heritage Lane. An earlier report mentioned outages in several Lynnfield neighborhoods without naming streets.",
+      "source": "Community comments · Dec 30, 10:28 PM and Dec 31, 9:12 AM ET"
     },
     "213": {
-      "note": "One comment reported outages in parts of North Reading and Wilmington. It did not identify the affected streets.",
-      "source": "Boston’s Wicked North Shore · Dec 31, 1:42 AM ET"
+      "note": "An overnight comment reported outages in parts of North Reading and Wilmington. Morning questions about Westward Circle, Sullivan Road and Navillus Road gave no new power status.",
+      "source": "Community comments · Dec 31, 1:42–10:36 AM ET"
     },
     "246": {
-      "note": "Residents reported outages on Apple Gate Lane, Deborah Drive and parts of Marla Lane on Dec 30. On Dec 31, a commenter reported poles down on Haverhill Street.",
-      "source": "Reading Parents Network / Reading Community Network and Boston’s Wicked North Shore · Dec 30–31"
+      "note": "A commenter reported power still out at Grove and Franklin, a likely Reading match. Another reported cable damage on Wells Road. Residents also questioned whether RMLD’s map showed all outages.",
+      "source": "Community comments · Dec 31, 9:04–10:46 AM ET"
     },
     "342": {
       "note": "One comment reported outages in parts of Wilmington and North Reading. It did not identify the affected streets.",
@@ -47,14 +47,14 @@
   "reports": [
     [164,"OLD TOWNE ROAD","Olde Towne Road","wire","At 5:21 PM a commenter mentioned 20 homes and 49 hours without power. At 7:04 PM another reported wires on the street. Neither the count nor the condition of the wires has been verified.","Comments · Dec 30, 5:21 & 7:04 PM"],
     [164,"HIGHLAND AVENUE","Highland Avenue","out","RMLD reported a tree-related outage and planned to continue repairs that afternoon. A comment asked crews to return to Highland without naming a town. Its connection to this street is uncertain.","RMLD update + comment · Dec 30, 5:49 PM"],
-    [164,"HERITAGE LANE","Heritage Lane","work","RMLD said Verizon would replace poles that day before electrical work could start. One commenter saw no work at the time of the post or at 8:30 PM and questioned the visible damage. This does not establish crew status.","RMLD update + comments · Dec 30, 7:01 & 8:39 PM"],
+    [164,"HERITAGE LANE","Heritage Lane","reported","At 9:12 AM on Dec 31, a resident reported homes still without power and asked for an update. RMLD had said Verizon needed to replace poles before electrical work could begin. The comments did not confirm whether that work had started.","RMLD update + comments · Dec 30, 7:01 & 8:39 PM and Dec 31, 9:12 AM ET"],
     [164,"TAPPAN WAY","Tappan Way","work","The update scheduled pole replacement for the following day. RMLD planned to start its work afterward. No restoration time was given.","RMLD update · posting time unknown"],
     [164,"SUMMER STREET|WALNUT STREET","Summer St & Walnut St","partial","RMLD reported most customers restored in this Lynnfield area. The separate report of an outage at Summer Avenue and Walnut Street was in Reading.","RMLD update · posting time unknown"],
     [164,"BIRCH ROAD","Birch Road / Pillings Pond","ask","The commenter asked about the Pillings Pond area and Birch Road. The pond name points to Lynnfield. No power status was given.","Comment · Dec 30, 5:23 PM"],
     [213,"MARTINS LANDING","Martin’s Landing","mixed","RMLD reported more extensive damage, active repairs and a revised 9 PM estimate. A commenter heard from a relative that power was back. The estimate has passed and restoration across the complex remains unconfirmed.","RMLD update + comment · Dec 30, 7:07 PM"],
     [213,"EDGEWOOD APARTMENTS","Edgewood Apartments","ask","Nine comments about the Lowell Road complex asked for updates or described cold conditions. At 7:09 and 7:40 PM, people asked if power had returned. No reply in this batch confirmed building status.","9 comments · Dec 30, 5:14–7:40 PM"],
     [213,"ELM STREET","Elm Street","ask","A commenter requested news for upper Elm Street. RMLD did not specify which homes on Elm Street would be affected.","Comment · Dec 30, 5:17 PM"],
-    [213,"SULLIVAN ROAD","Sullivan Road","ask","A commenter asked whether the Martins Pond area included Sullivan Road. Coverage was not confirmed.","Comment · Dec 30, 5:28 PM"],
+    [213,"SULLIVAN ROAD","Sullivan Road","ask","A Dec 31 comment asked whether Sullivan and Navillus roads were on a work list. An earlier question asked if the Martins Pond area included Sullivan Road. Neither gave a power status.","Comments · Dec 30, 5:28 PM and Dec 31, 9:10 AM ET"],
     [213,"MARTINS POND","Martins Pond","ask","A commenter said the utility post changed the area name from Martins Pond to Martin’s Landing. Others asked about coverage at the pond and nearby streets. The 9 PM estimate belongs to the Landing only.","Comments · Dec 30, 5:21, 6:04 & 6:13 PM + undated correction"],
     [246,"HAVERHILL STREET","Haverhill Street area","work","At 5:26 AM on Dec 31, a commenter reported several poles down on the 400 block. A Dec 30 comment at 10:45 PM described closures at several points that day. Neither confirmed power status. RMLD had said Verizon would replace three poles before RMLD could reattach its equipment.","RMLD update + comments · Boston’s Wicked North Shore"],
     [246,"EASTWAY","Eastway","work","RMLD said Verizon was replacing poles that day. Electrical work could begin once the pole work was complete.","RMLD update · posting time unknown"],
@@ -73,7 +73,7 @@
     [164,"KENISTON ROAD","Keniston Road","reconnect","A commenter said a home was ready for reconnection after repeated calls over more than a day. This is part of the same report as Russet, Chatham and Baldwin.","Comment · Dec 30, 7:02 PM"],
     [164,"BALDWIN LANE","Baldwin Lane","reconnect","A commenter said a home was ready for reconnection after repeated calls over more than a day. This is part of the same report as Russet, Chatham and Keniston.","Comment · Dec 30, 7:02 PM"],
     [164,"THE GRANT","The Grant area","reported","One comment reported 29 homes without power in “the Grant.” Lynnfield is inferred from the neighborhood name. The pin is an approximate area reference and the count is unverified.","Comment · Dec 30, 6:13 PM · town inferred"],
-    [213,"WESTWARD CIRCLE","Westward Circle","reported","A 5:20 PM comment requested an estimate. At 5:50 PM a resident described Westward Circle and Westchester Drive as cold and dark since Monday afternoon.","Comments · Dec 30, 5:20 & 5:50 PM"],
+    [213,"WESTWARD CIRCLE","Westward Circle","reported","Two Dec 31 comments asked for updates at 9:16 and 10:36 AM. Neither confirmed current power status. On Dec 30, a resident had described Westward Circle and Westchester Drive as cold and dark since Monday afternoon.","Comments · Dec 30, 5:20 & 5:50 PM and Dec 31, 9:16 & 10:36 AM ET"],
     [213,"WESTCHESTER DRIVE","Westchester Drive","reported","A resident described both this street and Westward Circle as cold and dark since Monday afternoon. One report covers both streets.","Comment · Dec 30, 5:50 PM"],
     [213,"BURROUGHS ROAD","Burroughs Road","ask","A single request for Martins Pond updates named this road and four neighboring streets. No status was stated.","Comment · Dec 30, 6:13 PM"],
     [213,"LAKESIDE BOULEVARD","Lakeside Boulevard","ask","One Martins Pond comment requested news on this boulevard and four other streets.","Comment · Dec 30, 6:13 PM"],
@@ -100,6 +100,10 @@
     [342,"LINCOLN STREET","Lincoln Street","tree","The tree crew list names Lincoln Street in Wilmington.","RMLD · Dec 31 restoration update"],
     [213,"ELM STREET|ORCHARD DRIVE","Elm St & Orchard Dr","tree","RMLD specifically named this intersection as well as both streets.","RMLD · Dec 31 restoration update"],
     [213,"ORCHARD DRIVE","Orchard Drive","tree","RMLD also named the intersection of Orchard Drive and Elm Street.","RMLD · Dec 31 restoration update"],
-    [246,"MAIN STREET|LAFAYETTE ROAD","Main St & Lafayette Rd","tree","RMLD listed this intersection for tree work. The earlier traffic signal report on Main Street is separate.","RMLD · Dec 31 restoration update"]
+    [246,"MAIN STREET|LAFAYETTE ROAD","Main St & Lafayette Rd","tree","RMLD listed this intersection for tree work. The earlier traffic signal report on Main Street is separate.","RMLD · Dec 31 restoration update"],
+    [246,"PINE RIDGE ROAD","Pine Ridge Road","ask","A commenter asked for an update on Pine Ridge Road in Reading. They did not say whether power was out.","Comment · Dec 31, 9:22 AM ET"],
+    [213,"NAVILLUS ROAD","Navillus Road","ask","A commenter asked whether Navillus and Sullivan roads were on a work list. The same question covers both streets and gives no power status.","Comment · Dec 31, 9:10 AM ET"],
+    [246,"GROVE STREET|FRANKLIN STREET","Grove St & Franklin St","reported","A commenter said power was still out where Franklin Street ends at Grove Street and the outage was missing from RMLD’s map. The street names match Reading, but the commenter did not name the town.","Comment · Dec 31, 10:03 AM ET · Town inferred"],
+    [246,"WELLS ROAD","Wells Road","damage","A commenter reported a cable break on Wells Road and asked RMLD to prioritize the repair. The comment did not establish the extent of the damage or which homes were without power.","Comment · Dec 31, 10:46 AM ET"]
   ]
 }

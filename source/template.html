@@ -73,7 +73,7 @@ header .intro{flex:1 1 540px;min-width:0}
 <p><b>Dec 31 crew plan.</b> RMLD said tree debris and extensive damage were slowing repairs. Mutual aid crews were helping. RMLD said work in unlisted areas was unlikely on Dec 31 and could not guarantee restoration in listed areas. Staff review messages and outage forms, but high call volume limits non-emergency callbacks.</p>
 <p><b>Timing.</b> Estimates and crew plans can change. The utility update’s posting time was not supplied. References to that day or the next morning describe the original plans. Comment times are Eastern.</p>
 <div id="townNotes"></div>
-<p><b>Without a reliable location.</b> A 6:19 PM request asked about Pine Ridge Road, which exists in both Reading and North Reading. A 5:42 PM question referred to an unnamed emergency exit. Neither was pinned. Other commenters asked for a complete outage list, estimates and more frequent updates, raised concerns about frozen pipes and thanked crews.</p>
+<p><b>Without a reliable location.</b> The Dec 30 Pine Ridge Road question did not name a town. The separate Dec 31 question specified Reading and is mapped there. An unnamed emergency exit and a report of a crew arriving at an unspecified location remain unmapped.</p>
 <p><b>Approximate matches.</b> The Main Street and Cook pin uses <a href="https://www.wilmingtonma.gov/sites/g/files/vyhlif5221/f/agendas/correspondence_june_10.pdf#page=4" target="_blank" rel="noopener">Wilmington’s Cook Avenue</a>. The update calls it Cook Street. The Grant is shown as a <a href="https://www.lynnfieldma.gov/m/NewsFlash/Home/Detail/234" target="_blank" rel="noopener">Lynnfield neighborhood</a>, with no specific street confirmed. Walnut near Market is matched by street names.</p>
 <p>Some comments cover multiple streets, so pins cannot be added up to count households or independent reports. The map omits names, house numbers and personal details.</p>
 </details>
@@ -126,7 +126,7 @@ const cleanDocument='<!doctype html>'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const G=JSON.parse($('#base').textContent), B=JSON.parse($('#batch').textContent);
 const statusKey={
-  planned:['#96550a','Planned repairs'],tree:['#38639b','Tree crew planned'],
+  planned:['#96550a','Planned repairs'],tree:['#38639b','Tree crew planned'],damage:['#53697a','Cable damage reported'],
   out:['#ad3329','Out in update'],report:['#99315d','Possible outage'],work:['#96550a','Repair update'],partial:['#12716e','Mostly restored'],
   mixed:['#70499b','Restoration unconfirmed'],back:['#196242','Reported restored'],ask:['#53697a','Update requested'],
   wire:['#921425','Wires reported'],reported:['#b33119','Outage reported'],signal:['#39435a','Traffic signals'],reconnect:['#7c4381','Reconnection request']
@@ -173,7 +173,7 @@ function detailNote(r){
   return area?'RMLD’s Dec 31 '+(area.tree?'tree crew':'repair')+' plan includes '+area.label+'. No restoration time was given. '+r.note:r.note;
 }
 const directions=r=> 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.key.includes('|')?r.key.split('|').map(pretty).join(' & '):r.label.replace('Upper ','').replace(' area','').split(' / ')[0])+', '+townName(r.town)+', MA');
-const commentTime=r=>r.source.match(/(\d{1,2}:\d{2}) PM/)?.[1];
+const commentTime=r=>r.source.match(/\d{1,2}(?::\d{2})? (?:AM|PM)/g)?.at(-1);
 const clip=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 function mapDraw(c,w,h,rows,town,share=false){
   const t=G.towns[town],all=Object.values(G.towns);
@@ -269,7 +269,7 @@ function render(selected){
     for(const r of sub){
       const el=helper('button','','entry');el.dataset.id=r.id;el.style.setProperty('--tone',tone(r));const detail=helper('span',r.label);detail.append(helper('small',tag(r)));
       el.append(helper('span',r.id,'dot'),detail);
-      if(commentTime(r))el.append(helper('span',commentTime(r)+' PM','time'));
+      if(commentTime(r))el.append(helper('span',commentTime(r),'time'));
       el.append(helper('span','›','arr'));el.onclick=()=>choose(r);list.append(el);
     }
   }

@@ -21,6 +21,7 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       p.on('request',req=>{if(req.url().startsWith('http'))errors.push(req.url())});
       await p.goto(app);
       await p.waitForFunction(()=>window.document.querySelectorAll('.pin').length);
+      assert.match(await p.locator('#date').innerText(),/10:46 AM EST/);
       await p.screenshot({path:'source/simple-'+width+'.png'});
       assert.equal(await p.locator('#info:visible,aside,.filters,#add,#save').count(),0);
       assert.equal(await p.locator('button:visible:not(.pin):not(.town-label)').count(),2);
@@ -93,6 +94,21 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       assert.match(await p.locator('#note').innerText(),/5:26 AM on Dec 31/);
       assert.match(await p.locator('#source').innerText(),/Boston’s Wicked North Shore/);
       await activate('#home');
+      for(const [q,label,status,fragment] of [
+        ['Pine Ridge Rd Reading','Pine Ridge Road · Reading','Update requested','9:22 AM'],
+        ['Sullivan Rd','Sullivan Road · North Reading','Update requested','9:10 AM'],
+        ['Navillus Rd','Navillus Road · North Reading','Update requested','9:10 AM'],
+        ['Westward Circle','Westward Circle · North Reading','Outage reported','Neither confirmed'],
+        ['Heritage Lynnfield','Heritage Lane · Lynnfield','Outage reported','9:12 AM'],
+        ['Grove St at Franklin St','Grove St & Franklin St · Reading','Outage reported','Town inferred'],
+        ['Wells Rd','Wells Road · Reading','Cable damage reported','10:46 AM']
+      ]){
+        await search(q);
+        assert.equal(await p.locator('#place').innerText(),label);
+        assert.equal(await p.locator('#status').innerText(),status);
+        assert.ok((await p.locator('#info').innerText()).includes(fragment),q);
+        await activate('#home');
+      }
       for(const [q,place,fragment] of [
         ['Applegate Ln','Apple Gate Lane · Reading','7:49 PM'],
         ['Deborah Dr','Deborah Drive · Reading','7:49 PM'],

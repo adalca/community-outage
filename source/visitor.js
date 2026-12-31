@@ -1,11 +1,11 @@
 const date=$('#date'),info=$('#info'),key=$('#key'),search=$('#search'),results=$('#results');
 const crewPlan=B.crewPlan;
 const planDay=crewPlan&&new Date(crewPlan.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
-date.dateTime=crewPlan?.date||B.latestReport||B.snapshot;
+date.dateTime=B.latestReport||B.snapshot;
+date.append((B.latestReport?'Latest mapped comment · ':'Updated ')+new Date(date.dateTime).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}));
 if(crewPlan){
-  date.append('RMLD crew plan · '+planDay+', '+crewPlan.date.slice(0,4));
-  $('header p').replaceChildren('This unofficial map combines RMLD’s crew plans with ',helper('strong','unverified community reports'),' of outages and restorations from sites like Facebook and Reddit.');
-}else date.append((B.latestReport?'Latest dated report ':'Updated ')+new Date(date.dateTime).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}));
+  $('header p').replaceChildren('This unofficial map combines RMLD’s '+planDay+', '+crewPlan.date.slice(0,4)+' crew plan with ',helper('strong','unverified community reports'),' from sites like Facebook and Reddit.');
+}
 const categories={
   outage:['Outage','#cf432f','<path d="M14 2 4.5 14H11l-1 8 9.5-12H13z" fill="currentColor"/>'],
   repair:['Repairs','#af630c','<path d="M14 5a6 6 0 0 1 5-1.8l-4.3 4.3 2 2 4.3-4.3a6 6 0 0 1-7.7 7.7L6 20.2a2 2 0 1 1-2.8-2.8l7.3-7.3A6 6 0 0 1 14 5Z" fill="currentColor"/>'],
@@ -18,7 +18,7 @@ const tags={
   out:['outage','Outage in RMLD update'],reported:['outage','Outage reported'],report:['outage','Possible outage'],
   work:['repair','Repair update'],planned:['repair','Planned repairs'],tree:['tree','Planned tree work'],back:['restored','Reported restored'],partial:['restored','Mostly restored'],
   wire:['wires','Wires reported'],mixed:['other','Restoration unconfirmed'],ask:['other','Update requested'],
-  signal:['other','Traffic signal outage'],reconnect:['other','Reconnection requested']
+  signal:['other','Traffic signal outage'],reconnect:['other','Reconnection requested'],damage:['other','Cable damage reported']
 };
 if(crewPlan){
   categories.repair[0]='Crew plan';
@@ -110,8 +110,10 @@ function showPlan(town,row){
     const area=crewAt(row);
     if(area){
       line('RMLD · '+planDay,area.label+'. No restoration time was given.');
-    }else if(['reported','report','out','wire','reconnect','work'].includes(row.kind)){
+    }else if(['reported','report','out','wire','reconnect','work','damage'].includes(row.kind)){
       line('RMLD · '+planDay,'No direct match on the crew list. RMLD said work in unlisted areas was unlikely that day.');
+    }else if(row.kind==='ask'&&!row.key.includes('|')){
+      line('RMLD · '+planDay,'The crew plan does not name this location. A broader area may still cover it.');
     }
   }else{
     const areas=crewPlan.areas.filter(a=>a.town===+town||a.mapTown===+town);
