@@ -68,7 +68,7 @@ const {pathToFileURL}=require('url');
     await p.getByRole('button',{name:'All places'}).click();
     assert.equal(await p.locator('.pin').count(),10);
     await p.locator('#fit').click();
-    for(const [name,n] of [['Wires',3],['Signals',3],['Outages',23],['Planned',8],['RMLD',72],['Repairs',20],['Restoration',28]]){
+    for(const [name,n] of [['Wires',4],['Signals',3],['Outages',23],['Planned',8],['RMLD',72],['Repairs',20],['Restoration',28]]){
       await p.getByRole('button',{name,exact:true}).click();
       const ids=await p.locator('.pin').evaluateAll(pins=>pins.flatMap(pin=>(pin.dataset.members||pin.dataset.id).split(',')));
       assert.equal(new Set(ids).size,n,name);

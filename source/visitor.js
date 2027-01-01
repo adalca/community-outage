@@ -24,7 +24,8 @@ if(outage){
   date.append((B.latestReport?'Latest mapped comment · ':'Updated ')+new Date(date.dateTime).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'}));
 }
 if(restoration){
-  $('header p').replaceChildren('This unofficial map combines RMLD’s '+restoration.time+' update with ',helper('strong','unverified community reports'),' from Facebook and Reddit.');
+  const latest=new Date(B.latestReport).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'});
+  $('header p').replaceChildren('This unofficial map combines RMLD’s '+restoration.time+' update with ',helper('strong','unverified community reports'),' from Facebook and Reddit through '+latest+'.');
 }else if(utility){
   $('header p').replaceChildren('This unofficial map combines ',link('RMLD’s '+asOf+' snapshot',utility.url),' ('+total(cases)+' customers out) with ',helper('strong','unverified community reports'),' from Facebook and Reddit.');
 }else if(crewPlan){
@@ -135,6 +136,8 @@ function showPlan(town,row,focusOutage=false){
       box.append(helper('p',areas.map(a=>a.text).join(' ')));
       box.append(helper('small',restoration.notice));
     }else box.append(helper('p','RMLD did not list this town among its focus areas.'));
+    const community=B.townNotes[town]?.community;
+    if(community)line('Community reports · Unverified',community);
     box.append(helper('small',restoration.service));
   }
   const nearby=row&&caseAt(row);
@@ -157,6 +160,7 @@ function showPlan(town,row,focusOutage=false){
     if(!row){
       if(!focusOutage)box.append(helper('strong','Planned outage · '+outage.window));
       if(focusOutage&&outage.progress)box.append(helper('p',outage.progress));
+      if(outage.comment)box.append(helper('small',outage.comment));
       if(outage.recap){
         if(focusOutage){
           const guide=helper('div','','route-key');
@@ -277,7 +281,7 @@ function choose(row){
   showPlan(row.town,row);
   $('#note').textContent=row.note||'Power status is unknown.';
   // Show a newer restoration before the historical crew plan it supersedes.
-  if(focusAt(row)||(['back','restored'].includes(row.kind)&&crewAt(row)?.status==='progress'))$('#plan').before($('#note'));
+  if(focusAt(row)||row.kind==='wire'||(['back','restored'].includes(row.kind)&&crewAt(row)?.status==='progress'))$('#plan').before($('#note'));
   else $('#plan').after($('#note'));
   $('.safety').hidden=row.kind!=='wire'&&!wireHistory(row);
   const area=roadLimit(row);

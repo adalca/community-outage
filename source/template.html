@@ -67,7 +67,7 @@ header .intro{flex:1 1 540px;min-width:0}
 <div class="date"><small id="batchLabel">Batch received</small> <b id="date"></b><small id="timeNote">Original post times unavailable</small></div>
 </header>
 <p class="warning"><strong>Dec 28 storm and local outages.</strong> <span id="batchSources"></span>Conditions may have changed. A question does not confirm an outage.</p>
-<div id="wireNote" hidden><span><b>Tree on wires at Forest Glen and Pearl.</b> Earlier reports mentioned wires on Old Towne Road and Comeau Road.</span> Stay at least 35 feet away from downed lines and <a href="https://www.rmld.com/" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
+<div id="wireNote" hidden><span><b>Tree on wires at Forest Glen and Pearl.</b> A resident reported a damaged wire on Wells Road. Earlier reports mentioned wires on Olde Towne Road and Comeau Road.</span> Stay at least 35 feet away from downed lines and <a href="https://www.rmld.com/" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
 <details id="bulletin" hidden>
 <summary>RMLD update, unanswered questions and map notes</summary>
 <p id="latestNotice" hidden></p>
@@ -155,6 +155,7 @@ if(B.dated){
     const o=B.plannedOutage,notice=$('#plannedNotice');
     notice.hidden=false;
     notice.textContent=o.window+' · '+o.reason+' '+o.sideStreets+' '+o.unmapped+' is listed but could not be located.';
+    if(o.comment)notice.append(' '+o.comment+' ');
     if(o.recap){
       const a=document.createElement('a');a.href=o.recap.url;a.textContent='Reading Recap’s approximate map';
       notice.append(' ',a,' labels Summit Drive. The boundaries are unconfirmed. ');
@@ -180,7 +181,7 @@ const townName=id=>G.towns[id].name;
 const filters={'All places':()=>true,'Community':r=>/comment|community|discussion/i.test(r.source),
   'Outages':r=>['active','reported','out','wire','report','remaining'].includes(r.kind),
   'Planned':r=>r.kind==='scheduled',
-  'RMLD':r=>r.kind==='active'||/RMLD/.test(r.source)||crewAt(r),
+  'RMLD':r=>r.kind==='active'||/RMLD/.test(r.source)||crewAt(r)||B.utility?.cases.some(c=>c.town===r.town&&c.key===r.key),
   'Repairs':r=>['work','planned','progress','evening','enroute','tree','cleared','complete','reconnect','focus','remaining'].includes(r.kind),
   'Restoration':r=>['mixed','partial','back','restored','remaining'].includes(r.kind),
   'Questions':r=>r.kind==='ask','Wires':r=>r.kind==='wire'||wireHistory(r),'Signals':r=>r.kind==='signal'};
