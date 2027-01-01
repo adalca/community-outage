@@ -65,6 +65,50 @@ for(const [id,key] of batch.reports){
 }
 // Neighborhood reference only. Grant Road is a separate location.
 data.places[164]['THE GRANT']=data.places[164]['GREY LANE'];
+// Keep the original signal locations on Ash and Main. Only the planned
+// shutdown pins and highlights belong on the southern sections of those roads.
+const outage=batch.plannedOutage;
+if(outage){
+  const id=outage.town;
+  data.places[id]['READING WOODS']=data.places[id]['JACOB WAY'];
+  const roads=Object.entries(data.roads[id]).flatMap(([level,lines])=>
+    lines.map((line,i)=>({name:data.names[id][level][i],line})));
+  const scheduled=batch.reports.filter(r=>r[0]===id&&r[3]==='scheduled');
+  for(const [key,limit] of Object.entries(outage.limits)){
+    const row=scheduled.find(r=>r[1]===key);
+    if(!row)throw Error('Missing planned outage on '+key);
+    if(limit.pointOnly)continue;
+    const points=vertices(id,key);
+    function crossing(street){
+      const other=new Set(vertices(id,street).map(String));
+      const point=points.find(pt=>other.has(String(pt)));
+      if(!point)throw Error('Missing crossing of '+key+' and '+street);
+      return point[limit.axis];
+    }
+    // These sections run east along Summer and south along Ash and Main.
+    // MassDOT splits them at the intersections and clips them at town lines.
+    const from=crossing(limit.from);
+    const to=limit.to?crossing(limit.to):Math.max(...points.map(pt=>pt[limit.axis]));
+    limit.lines=roads.filter(r=>r.name===key).map(r=>r.line).filter(line=>
+      [line[limit.axis],line.at(limit.axis-2)].every(v=>v>=from&&v<=to));
+    const ends=limit.lines.flatMap(line=>[line[limit.axis],line.at(limit.axis-2)]);
+    if(!ends.includes(from)||!ends.includes(to))throw Error('Incomplete planned section on '+key);
+    row[6]='';
+    row[7]=center(limit.lines);
+  }
+  // RMLD included side streets without naming them. Surface the notice
+  // when a visitor looks up a connecting road, without creating outage pins.
+  outage.connections={};
+  for(const street of ['SUMMER AVENUE','WALNUT STREET','HOPKINS STREET']){
+    const paths=outage.limits[street]?.lines||roads.filter(r=>r.name===street).map(r=>r.line);
+    const points=new Set();
+    for(const path of paths)for(let i=0;i<path.length;i+=2)points.add(String(path.slice(i,i+2)));
+    for(const {name,line} of roads){
+      if(!name||scheduled.some(row=>row[1]===name))continue;
+      if(points.has(String(line.slice(0,2)))||points.has(String(line.slice(-2))))outage.connections[name]=street;
+    }
+  }
+}
 // RMLD identifies only one block of Shawsheen. Find its actual end
 // intersections in the road data, rather than marking the whole avenue.
 const shawsheen=Object.entries(data.roads[342]).flatMap(([level,lines])=>

@@ -11,7 +11,7 @@ function findStreet(){
   };
   const results=catalog.filter(matchesTerms);
   results.sort((a,b)=>Number(normal(b.label).startsWith(q))-Number(normal(a.label).startsWith(q))||a.label.localeCompare(b.label));
-  if(!edit)results.unshift(...reports.filter(r=>r.key.includes('|')&&matchesTerms(r)));
+  if(!edit)results.unshift(...reports.filter(r=>(r.key.includes('|')||r.kind==='scheduled')&&matchesTerms(r)).sort((a,b)=>Number(b.kind==='scheduled')-Number(a.kind==='scheduled')));
   if(!results.length)resultsBox.append(helper('small','No matching street or area. Try just the street name.'));
   for(const place of results.slice(0,12)){
     const match=place.id?place:reports.find(r=>r.town===place.town&&r.key===place.key);

@@ -5,7 +5,9 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 process.chdir(path.dirname(__dirname));
 const app=pathToFileURL(path.resolve('publish/index.html')).href;
-const {reports,townNotes,crewPlan}=require('./reports.json');
+const {reports,townNotes,crewPlan,plannedOutage,townRecovery}=require('./reports.json');
+assert.equal(reports.filter(r=>r[3]==='scheduled').length,8);
+assert.equal(plannedOutage.start,'2027-01-01T08:00:00-05:00');
 assert.equal(crewPlan.time,'4 PM EST');
 assert.equal(crewPlan.areas.length,16);
 for(const [status,count] of Object.entries({restored:9,progress:4,complete:1,enroute:1,evening:1})){
@@ -24,8 +26,8 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       p.on('request',req=>{if(req.url().startsWith('http'))errors.push(req.url())});
       await p.goto(app);
       await p.waitForFunction(()=>window.document.querySelectorAll('.pin').length);
-      assert.match(await p.locator('#date').innerText(),/7:59 PM EST/);
-      assert.match(await p.locator('header p').innerText(),/4 PM EST/);
+      assert.match(await p.locator('#date').innerText(),/Reading planned outage · Jan 1, 8 AM–noon EST/);
+      assert.match(await p.locator('header p').innerText(),/unverified community reports/);
       await p.screenshot({path:'source/simple-'+width+'.png'});
       assert.equal(await p.locator('#info:visible,aside,.filters,#add,#save').count(),0);
       assert.equal(await p.locator('button:visible:not(.pin):not(.town-label)').count(),2);
@@ -69,6 +71,46 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         await p.locator('#search').fill(q);
         await p.locator('#search').press('Enter');
       };
+      await activate('#date a');
+      assert.equal(await p.locator('#place').innerText(),'Reading');
+      const notice=await p.locator('#plan').innerText();
+      for(const r of reports.filter(r=>r[3]==='scheduled'))assert.ok(notice.includes(r[2].replace(' · ', ', ')));
+      assert.ok(notice.includes(plannedOutage.sideStreets));
+      assert.ok(notice.includes('Summer Drive'));
+      assert.equal(await p.locator('#plan a').getAttribute('href'),townRecovery.url);
+      assert.equal(await p.locator('.pin').count(),8);
+      const covered=await p.locator('.pin').evaluateAll(pins=>pins.filter(pin=>{
+        const rect=pin.getBoundingClientRect();
+        return document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)?.closest('button')!==pin;
+      }).map(pin=>pin.title));
+      assert.deepEqual(covered,[]);
+      await p.screenshot({path:'source/planned-'+width+'.png'});
+      await activate('#home');
+      await search('Rachel Road Reading');
+      assert.match(await p.locator('#status').innerText(),/Power unknown/);
+      assert.match(await p.locator('#plan').innerText(),/connects to Summer Avenue/);
+      assert.equal(await p.locator('.pin[aria-pressed=true]').count(),0);
+      await activate('#home');
+      await search('Summer Dr Reading');
+      assert.equal(await p.locator('#place').innerText(),'Reading');
+      assert.ok((await p.locator('#plan').innerText()).includes('location is unclear'));
+      assert.equal(await p.locator('.pin[aria-pressed=true]').count(),0);
+      await activate('#home');
+      for(const [q,street] of [['Summer St Reading','SUMMER AVENUE'],['Ash St Reading','ASH STREET'],['Main St Reading','MAIN STREET'],['Walnut St Reading','WALNUT STREET'],['Reading Woods','READING WOODS'],['Cross St Reading','CROSS STREET'],['South Street Reading','SOUTH STREET'],['Hopkins St','HOPKINS STREET']]){
+        await search(q);
+        assert.equal(await p.evaluate(()=>current?.key),street,q);
+        assert.equal(await p.locator('#status').innerText(),'Planned outage · '+plannedOutage.window);
+        assert.ok(!(await p.locator('#plan').innerText()).includes('24–72'));
+        const limit=await p.evaluate(()=>roadLimit(current));
+        if(plannedOutage.limits[street]?.from){
+          assert.ok(limit.lines.length>1);
+          const {axis}=limit,coords=limit.lines.flat().filter((_,i)=>i%2===axis);
+          const limits={'MAIN STREET':[10292,11387],'ASH STREET':[10030,10337],'SUMMER AVENUE':[8016,9031]};
+          assert.deepEqual([Math.min(...coords),Math.max(...coords)],limits[street]);
+        }else if(plannedOutage.limits[street])assert.ok(limit.pointOnly);
+        if(street==='ASH STREET')await p.screenshot({path:'source/ash-'+width+'.png'});
+        await activate('#home');
+      }
       await search('Edgewood');
       assert.equal(await p.locator('#note').innerText(),reports[7][4]);
       await p.keyboard.press('Escape');

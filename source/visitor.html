@@ -13,6 +13,9 @@ h1,h2,p{margin:0}
 h1{font-size:clamp(21px,2.1vw,29px);line-height:1.2;letter-spacing:-.036em;font-weight:680}
 header p{margin-top:5px;font-size:14px;color:#47616b;text-wrap:pretty}
 time{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#48616b;font-size:13px;font-variant-numeric:tabular-nums}
+time:has(a),time a{color:#68369e;font-weight:600}
+time svg{flex-shrink:0}
+time a{white-space:normal}
 button,input{font:inherit;color:inherit;border:0;background:white;padding:0}
 button{cursor:pointer;touch-action:manipulation}
 button:disabled{color:#91a3a8;cursor:default}
@@ -59,7 +62,8 @@ a{color:#146479;text-underline-offset:3px}
 #plan div+div{margin-top:5px}
 #plan strong{display:block;font-size:13px}
 #plan small{display:block;color:#45616b;font-size:13px;margin-top:6px}
-#status{font-weight:650;font-size:13px;color:var(--tone)}
+#plan>strong{border-top:1px solid #dce5e6;margin-top:10px;padding:9px 0 4px}
+#status{font-weight:650;font-size:13px;color:var(--tone);margin-right:28px}
 #info footer{display:flex;justify-content:space-between;align-items:center;gap:5px 12px;flex-wrap:wrap;font-size:12px;color:#526a75;margin-top:10px}
 #close{position:absolute;right:7px;top:7px;width:36px;height:36px;font-size:23px;color:#43606a;border-radius:50%;line-height:1}
 #info .safety{color:#922738;font-weight:600}#info .safety a{white-space:nowrap}
@@ -76,14 +80,14 @@ a{color:#146479;text-underline-offset:3px}
   #key{gap:14px;padding:10px 12px;bottom:29px}
   #info{bottom:26px;padding:13px 15px}
 }
-@media(max-width:620px){
+@media(max-width:700px){
   #key{width:calc(100% - 24px);justify-content:space-around;gap:2px;font-size:clamp(10px,2.95vw,12px);padding:9px 3px}
   #key>span{flex-direction:column;gap:3px;flex:1;white-space:normal;text-align:center;line-height:1.15}
   #key{align-items:flex-start}
   #info h2{font-size:16px}
   #scale{display:none}
 }
-@media(max-width:354px){.pin{width:26px;height:26px}}
+@media(max-width:354px){.pin{width:26px;height:26px}#key{width:calc(100% - 12px);font-size:10px;gap:1px}time{font-size:11px}}
 @media(max-height:520px) and (orientation:landscape){
   header{display:flex;gap:10px;padding:7px 14px}h1{font-size:17px}header p{font-size:11px;margin-top:2px}time{font-size:11px;margin:0}
   #key{gap:9px;font-size:11px;bottom:18px;padding:5px 9px}

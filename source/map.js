@@ -6,6 +6,10 @@ const streets=[],historyStack=[];
 function crewAt(row){
   return B.crewPlan?.areas.find(a=>(a.mapTown??a.town)===+row.town&&a.keys.includes(row.key));
 }
+function roadLimit(row){
+  if(row.kind==='scheduled')return B.plannedOutage?.limits[row.key];
+  return crewAt(row);
+}
 function wireHistory(row){
   return !!B.pastWireReports?.some(a=>a.town===+row.town&&a.key===row.key);
 }
@@ -45,7 +49,7 @@ function clampCamera(){
   const {x,y,z}=fitCamera('all'),port=1-min/camera.z;
   if(camera.z<=z*1.001){camera.x=x;camera.y=y;return}
   camera.x=clip(camera.x,x-port*9650,x+port*9650);
-  camera.y=clip(camera.y,y-port*6800,y+port*6800);
+  camera.y=clip(camera.y,y-port*6800,y+port*(camera.planned?9300:6800));
 }
 function project([a,b]){
   return [(a-camera.x)*camera.z+geo.clientWidth/2,(b-camera.y)*camera.z+geo.clientHeight/2];
@@ -148,7 +152,7 @@ function draw(exporting=false){
   const X=a=>(a-left)*z,Y=b=>(b-top)*z;
   const onMap=s=>s.r>=left&&s.l<=right&&s.b>=top&&s.t<=bottom;
   const visible=streets.filter(onMap),town=selectedTown();
-  const detail=z>=.13;
+  const detail=z>=.13||(camera.planned&&z>=.10);
   const trace=a=>{c.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)c.lineTo(X(a[i]),Y(a[i+1]))};
   const path=lines=>{c.beginPath();lines.forEach(trace)};
   c.fillStyle='#e6edf0';c.fillRect(0,0,w,h);
@@ -170,13 +174,24 @@ function draw(exporting=false){
     }
   }
   const target=edit?.at||focusPlace;
-  const plan=target?.kind&&crewAt(target);
+  const plan=target?.kind&&roadLimit(target);
+  if(visitorMode&&camera.planned&&detail&&!target){
+    c.beginPath();
+    for(const row of scheduled){
+      const limit=roadLimit(row);
+      if(limit?.pointOnly)continue;
+      if(limit?.lines)limit.lines.forEach(trace);
+      else for(const s of visible)if(s.town===row.town&&s.key===row.key)trace(s.line);
+    }
+    c.lineWidth=clip(9*z,3,10);c.strokeStyle='#7440ae';c.stroke();
+  }
   if(target && detail&&!plan?.pointOnly){
     const keys=target.key.split('|');
     c.beginPath();
-    if(plan?.segment)trace(plan.segment);
+    if(plan?.lines)plan.lines.forEach(trace);
+    else if(plan?.segment)trace(plan.segment);
     else for(const s of visible)if(s.town===+target.town&&keys.includes(s.key))trace(s.line);
-    c.lineWidth=clip(9*z,4.5,13);c.strokeStyle='#118897';c.stroke();
+    c.lineWidth=clip(9*z,4.5,13);c.strokeStyle=target.kind==='scheduled'?'#7440ae':'#118897';c.stroke();
   }
   c.restore();
   c.setLineDash([5,4]);c.lineWidth=1.25;c.strokeStyle='#78969d';
@@ -207,6 +222,7 @@ function draw(exporting=false){
   const radius=visitorMode?(w<355?13:15):w<530?14:16;
   let ordered=shown.slice().sort((a,b)=>Number(b===focusPlace)-Number(a===focusPlace));
   if(visitorMode){
+    if(camera.planned&&!info.hidden)ordered=scheduled;
     // A large cluster can still fit at a low zoom on small screens.
     // Keep its pins separate until the visitor zooms out again.
     if(!camera.expandedAt||z<camera.expandedAt)ordered=groupPins(ordered,z);
