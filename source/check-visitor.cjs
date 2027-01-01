@@ -15,6 +15,7 @@ const {
     townNotes,
     crewPlan,
     plannedOutage,
+    afternoonOutage,
     earlierPlannedOutage,
     utility,
     restoration,
@@ -51,6 +52,18 @@ for (const c of utility.cases) {
             .length,
         1
     );
+}
+
+// The two Jan 1 shutoffs overlap on Main Street but have distinct limits.
+assert.equal(afternoonOutage.start, '2027-01-01T14:00:00-05:00');
+assert.equal(afternoonOutage.restored, '2027-01-01T14:37:00-05:00');
+assert.equal(Object.keys(afternoonOutage.limits).length, 13);
+for (const key of Object.keys(afternoonOutage.limits)) {
+    const restored = reports.filter(
+        r => r[0] === afternoonOutage.town && r[1] === key && r[3] === 'restored'
+    );
+    assert.equal(restored.length, 1, key);
+    assert.ok(restored[0][5].includes(afternoonOutage.time), key);
 }
 
 assert.equal(reports.filter(r => r[3] === 'scheduled').length, 1);
@@ -331,6 +344,39 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
             }
             await activate('#home');
 
+            // Two crossings fall inside polylines. Verify that each highlight
+            // ends at the actual cross street, even on the curved Eastway.
+            for (const [query, start, end] of [
+                ['East Way Reading', [8709, 6393], [8857, 6493]],
+                ['Main St Salem Reading', [8683, 9024], [8475, 6183]],
+                ['Lowell St Reading', [6915, 8127], [7468, 8426]],
+                ['Pearl St Reading', [8837, 7883], [8745, 6186]],
+            ]) {
+                await search(query);
+                assert.match(await p.locator('#status').innerText(), /restored.*2:37 PM/);
+                const line = await p.evaluate(() => roadLimit(current).lines[0]);
+                assert.deepEqual(line.slice(0, 2), start, query);
+                assert.deepEqual(line.slice(-2), end, query);
+                if (query.startsWith('Pearl')) {
+                    assert.match(
+                        await p.locator('#plan').innerText(),
+                        /Possible side street/
+                    );
+                }
+                await activate('#home');
+            }
+
+            await search('Charles Street Reading');
+            assert.ok(await p.evaluate(() => roadLimit(current).pointOnly));
+            assert.deepEqual(await p.evaluate(() => current.xy), [9532, 7399]);
+            assert.match(await p.locator('#note').innerText(), /endpoint is unclear/);
+            await activate('#home');
+
+            await search('Forest St Reading');
+            assert.equal(await p.locator('#place').innerText(), 'Forest Street · Reading');
+            assert.match(await p.locator('#status').innerText(), /2:37 PM/);
+            await activate('#home');
+
             await search('Nelson Ave Reading');
             assert.match(await p.locator('#plan').innerText(), /Possible side street/);
             assert.match(await p.locator('#status').innerText(), /Power unknown/);
@@ -363,6 +409,10 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 assert.ok(plan.includes(crewPlan.notice));
                 assert.ok(plan.includes('Earlier map · Jan 1, 8:34 AM EST'));
                 assert.ok(plan.includes(restoration.service));
+                if (id === afternoonOutage.town) {
+                    assert.ok(plan.includes(afternoonOutage.signals));
+                    assert.match(plan, /2:37 PM.*2:39 PM/);
+                }
                 if (townNotes[id].community) {
                     assert.ok(plan.includes(townNotes[id].community));
                 }
@@ -506,7 +556,7 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 [
                     'Forest Glen at Pearl',
                     'Forest Glen Rd & Pearl St · Reading',
-                    'Restored · RMLD · Earlier wire report',
+                    'Afternoon outage restored · Jan 1, 2:37 PM EST · Earlier wire report',
                     '2:39 PM',
                 ],
                 [

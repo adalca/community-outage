@@ -24,11 +24,19 @@ function focusAt(row) {
     return B.restoration?.areas.find(a => a.town === +row.town && a.keys.includes(row.key));
 }
 
+// Match the 2 PM circuit shutoff only to its restored street reports.
+function afternoonAt(row) {
+    const outage = B.afternoonOutage;
+    if (row?.kind === 'restored' && outage?.town === +row.town) {
+        return outage.limits[row.key];
+    }
+}
+
 function roadLimit(row) {
     if (row.kind === 'scheduled') {
         return B.plannedOutage?.limits[row.key];
     }
-    return crewAt(row);
+    return afternoonAt(row) || crewAt(row);
 }
 
 function wireHistory(row) {
@@ -512,7 +520,9 @@ function drawBaseMap(view) {
                 ? '#7440ae'
                 : recapMatch(target)
                   ? '#b25887'
-                  : '#118897';
+                  : afternoonAt(target)
+                    ? '#10775b'
+                    : '#118897';
         c.stroke();
     }
 

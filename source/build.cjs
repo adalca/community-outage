@@ -113,17 +113,63 @@ function vertices(id, street) {
     }
     return points;
 }
-for (const [id, key] of batch.reports) {
-    if (!key.includes('|')) {
-        continue;
-    }
-    const [a, b] = key.split('|');
-    const matches = new Set(vertices(id, b).map(String));
-    const joint = vertices(id, a).find(p => matches.has(String(p)));
+function intersection(id, street, crossStreet) {
+    const matches = new Set(vertices(id, crossStreet).map(String));
+    const joint = vertices(id, street).find(point => matches.has(String(point)));
     if (!joint) {
-        throw Error('No common point for ' + id + ' ' + key);
+        throw Error('No common point for ' + id + ' ' + street + ' and ' + crossStreet);
     }
-    data.places[id][key] = joint;
+    return joint;
+}
+
+for (const [id, key] of batch.reports) {
+    if (key.includes('|')) {
+        data.places[id][key] = intersection(id, ...key.split('|'));
+    }
+}
+
+// A crossing may be in the middle of a polyline. Follow the named street
+// from junction to junction so the highlight stops at the two cross streets.
+function streetSection(id, roads, street, { from, to }) {
+    const start = String(intersection(id, street, from));
+    const end = String(intersection(id, street, to));
+    const neighbors = new Map();
+    for (const { name, line } of roads) {
+        if (name !== street) {
+            continue;
+        }
+        let last;
+        for (let i = 0; i < line.length; i += 2) {
+            const point = String(line.slice(i, i + 2));
+            if (!neighbors.has(point)) {
+                neighbors.set(point, []);
+            }
+            if (last) {
+                neighbors.get(last).push(point);
+                neighbors.get(point).push(last);
+            }
+            last = point;
+        }
+    }
+
+    const previous = new Map([[start, null]]);
+    const queue = [start];
+    for (const point of queue) {
+        if (point === end) {
+            const path = [];
+            for (let step = end; step; step = previous.get(step)) {
+                path.push(step.split(',').map(Number));
+            }
+            return path.reverse().flat();
+        }
+        for (const next of neighbors.get(point)) {
+            if (!previous.has(next)) {
+                previous.set(next, point);
+                queue.push(next);
+            }
+        }
+    }
+    throw Error('Incomplete section on ' + street + ' from ' + from + ' to ' + to);
 }
 
 // Neighborhood reference only. Grant Road is a separate location.
@@ -155,31 +201,38 @@ function sideStreetEntry(line, reverse) {
     return entry;
 }
 
-// The planned pin uses the midpoint of the specified stretch. Other
-// reports on the same road keep their own locations.
-const outage = batch.plannedOutage;
-if (outage) {
+// A restored area and a later shutoff can share the same street. Attach
+// the route and the pin to the matching report, never to the entire street.
+for (const [outage, kind] of [
+    [batch.afternoonOutage, 'restored'],
+    [batch.plannedOutage, 'scheduled'],
+]) {
+    if (!outage) {
+        continue;
+    }
     const id = outage.town;
     data.places[id]['READING WOODS'] = data.places[id]['JACOB WAY'];
     const roads = Object.entries(data.roads[id]).flatMap(([level, lines]) =>
         lines.map((line, i) => ({ name: data.names[id][level][i], line }))
     );
-    const scheduled = batch.reports.filter(r => r[0] === id && r[3] === 'scheduled');
+    const affected = batch.reports.filter(r => r[0] === id && r[3] === kind);
 
     // The Recap graphic provides context, not additional outage reports.
     // Use our local roads for the drawing, keeping these names out of the pin list.
     for (const name of outage.recap?.sideRoads || []) {
-        if (!data.places[id][name] || scheduled.some(r => r[1] === name)) {
+        if (!data.places[id][name] || affected.some(r => r[1] === name)) {
             throw Error('Check side street ' + name);
         }
     }
 
     for (const [key, limit] of Object.entries(outage.limits)) {
-        const row = scheduled.find(r => r[1] === key);
+        const row = affected.find(r => r[1] === key);
         if (!row) {
-            throw Error('Missing planned outage on ' + key);
+            throw Error('Missing ' + kind + ' report on ' + key);
         }
         if (limit.pointOnly) {
+            row[6] ||= '';
+            row[7] = intersection(id, key, limit.at);
             continue;
         }
         if (limit.streets) {
@@ -193,43 +246,22 @@ if (outage) {
 
             continue;
         }
-        const points = vertices(id, key);
-        function crossing(street) {
-            const other = new Set(vertices(id, street).map(String));
-            const point = points.find(pt => other.has(String(pt)));
-            if (!point) {
-                throw Error('Missing crossing of ' + key + ' and ' + street);
-            }
-            return point[limit.axis];
+        if (limit.from && limit.to) {
+            limit.lines = [streetSection(id, roads, key, limit)];
+            row[6] ||= '';
+            row[7] = center(limit.lines);
         }
+    }
 
-        // MassDOT splits roads at intersections and clips them at town lines.
-        const from = crossing(limit.from);
-        const to = limit.to
-            ? crossing(limit.to)
-            : Math.max(...points.map(pt => pt[limit.axis]));
-        limit.lines = roads
-            .filter(r => r.name === key)
-            .map(r => r.line)
-            .filter(line =>
-                [line[limit.axis], line.at(limit.axis - 2)].every(v => v >= from && v <= to)
-            );
-        const ends = limit.lines.flatMap(line => [
-            line[limit.axis],
-            line.at(limit.axis - 2),
-        ]);
-        if (!ends.includes(from) || !ends.includes(to)) {
-            throw Error('Incomplete planned section on ' + key);
-        }
-        row[6] ||= '';
-        row[7] = center(limit.lines);
+    if (!outage.sideStreetSources) {
+        continue;
     }
 
     // Only use intersections inside the named stretch. The streets that
     // define the endpoints are boundaries, not additional affected roads.
     outage.connections = {};
     outage.sideRoutes = [];
-    for (const street of outage.sideStreetSources || []) {
+    for (const street of outage.sideStreetSources) {
         const limit = outage.limits[street];
         const points = new Set();
         for (const line of limit.lines) {
@@ -244,7 +276,7 @@ if (outage) {
         }
 
         for (const { name, line } of roads) {
-            if (!name || scheduled.some(row => row[1] === name)) {
+            if (!name || affected.some(row => row[1] === name)) {
                 continue;
             }
             for (const reverse of [false, true]) {

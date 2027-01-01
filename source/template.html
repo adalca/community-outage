@@ -1479,11 +1479,16 @@
 
         $('#town').onchange = () => resetView();
         const tone = r => statusKey[r.kind][0];
-        const tag = r => statusKey[r.kind][1];
+        const tag = r => afternoonAt(r)
+            ? 'Afternoon outage restored · ' + B.afternoonOutage.time
+            : statusKey[r.kind][1];
 
         function detailNote(r) {
             if (r.kind === 'scheduled') {
                 return r.note + ' ' + B.plannedOutage.sideStreets;
+            }
+            if (afternoonAt(r)) {
+                return r.note + ' ' + B.afternoonOutage.reason;
             }
             const item = B.utility?.cases.find(
                 c => !c.superseded && c.town === r.town && c.key === r.key

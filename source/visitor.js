@@ -176,7 +176,12 @@ if (!crewPlan) {
     tags.partial = ['other', 'Mostly restored · Community report'];
 }
 const category = r => (r.members ? r.group : tags[r.kind][0]);
-const tag = r => tags[r.kind][1] + (wireHistory(r) ? ' · Earlier wire report' : '');
+function tag(row) {
+    const status = afternoonAt(row)
+        ? 'Afternoon outage restored · ' + B.afternoonOutage.time
+        : tags[row.kind][1];
+    return status + (wireHistory(row) ? ' · Earlier wire report' : '');
+}
 const tone = r => categories[category(r)][1];
 
 function symbol(el, group) {
@@ -338,6 +343,13 @@ function appendTownUpdate(town) {
     } else {
         planBox.append(helper('p', 'RMLD did not list this town among its focus areas.'));
     }
+    const afternoon = B.afternoonOutage;
+    if (afternoon?.town === +town) {
+        const streets = shown.filter(afternoonAt).map(row => row.label.split(' · ')[0]);
+        addPlanLine('2 PM shutoff · Restored', streets.join(', '));
+        planBox.append(helper('small', afternoon.signals));
+    }
+
     const community = B.townNotes[town]?.community;
     if (community) {
         addPlanLine('Community reports · Unverified', community);
@@ -540,6 +552,9 @@ function showPlan(town, row, focusOutage = false) {
             !['restored', 'back', 'partial', 'remaining', 'reconnect'].includes(row.kind));
 
     const plannedOnly = appendPlannedWork(town, row, focusOutage);
+    if (afternoonAt(row)) {
+        planBox.append(helper('p', B.afternoonOutage.reason));
+    }
     if (restoration && !row && !focusOutage) {
         appendTownUpdate(town);
     }
@@ -670,6 +685,7 @@ function choose(row) {
     // Show a newer restoration before the historical crew plan it supersedes.
     if (
         focusAt(row) ||
+        afternoonAt(row) ||
         row.kind === 'wire' ||
         (['back', 'restored'].includes(row.kind) && crewAt(row)?.status === 'progress')
     ) {
@@ -720,6 +736,7 @@ const normalize = s =>
         .replace(/['’]/g, '')
         .replace(/\bolde\b/g, 'old')
         .replace(/\bapplegate\b/g, 'apple gate')
+        .replace(/\beast way\b/g, 'eastway')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
 const towns = groupIDs.map(town => ({ town, label: townName(town), isTown: true }));
@@ -737,6 +754,10 @@ const unreported = catalog.filter(row => !reported.has(row.town + '|' + row.key)
 
 function searchWords(row) {
     const names = [row.label, row.key, townName(row.town)];
+    const limit = afternoonAt(row);
+    if (limit?.from) {
+        names.push(limit.from, limit.to);
+    }
     const area = row.kind && crewAt(row);
     if (area?.mapTown) {
         names.push(townName(area.town));
@@ -795,9 +816,14 @@ function find() {
         terms.every(t => p.words.some(word => word.startsWith(t)))
     );
 
-    // Prefer a named town, then relevant reports (including intersections)
-    // over a catalog street that has no report on its own.
-    const rank = ({ row }) => searchRank(row) + Number(normalize(row.label) === q);
+    // Prefer Forest Street itself over a different street ending at Forest.
+    // If two reports name Main Street, keep the evening shutoff first.
+    function rank({ row }) {
+        const street = normalize(row.key?.split('|')[0] || '').split(' ');
+        const direct =
+            row.kind && street.every((word, i) => terms[i] && word.startsWith(terms[i]));
+        return searchRank(row) + Number(normalize(row.label) === q) + (direct ? 3 : 0);
+    }
     matches.sort((a, b) => rank(b) - rank(a));
     if (!matches.length) {
         results.append(helper('small', 'No matching street or town.'));

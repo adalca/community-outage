@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-01T18:12:00-05:00",
+  "snapshot": "2027-01-01T18:29:00-05:00",
   "latestReport": "2027-01-01T17:08:00-05:00",
   "dated": true,
   "plannedOutage": {
@@ -13,11 +13,50 @@
     "limits": {
       "MAIN STREET": {
         "from": "FRANKLIN STREET",
-        "to": "FOREST STREET",
-        "axis": 1
+        "to": "FOREST STREET"
       }
     },
     "headline": "Reading · Main St planned outage"
+  },
+  "afternoonOutage": {
+    "town": 246,
+    "start": "2027-01-01T14:00:00-05:00",
+    "restored": "2027-01-01T14:37:00-05:00",
+    "time": "Jan 1, 2:37 PM EST",
+    "reason": "The town reported power back by 2:37 PM for the 2 PM shutoff. RMLD expected less than two hours to clear a tree tangled in primary cables on Forest Glen Road.",
+    "signals": "The town listed traffic lights at Lowell/Grove/Willow, Main/Birch Meadow and Main/Forest. Individual signal status was not reported.",
+    "limits": {
+      "LOWELL STREET": {
+        "from": "BARROWS ROAD",
+        "to": "INTERVALE TERRACE"
+      },
+      "INTERVALE TERRACE": {},
+      "JOHN CARVER ROAD": {},
+      "BIRCH MEADOW DRIVE": {},
+      "ARTHUR B LORD DRIVE": {},
+      "OAKLAND ROAD": {},
+      "MAIN STREET": {
+        "from": "SALEM STREET",
+        "to": "FRANKLIN STREET"
+      },
+      "FOREST STREET": {},
+      "FOREST GLEN ROAD|PEARL STREET": {
+        "streets": ["FOREST GLEN ROAD"]
+      },
+      "PEARL STREET": {
+        "from": "PUTNAM ROAD",
+        "to": "FRANKLIN STREET"
+      },
+      "EASTWAY": {
+        "from": "PEARL STREET",
+        "to": "DEAN ROAD"
+      },
+      "WAKEFIELD STREET": {},
+      "CHARLES STREET": {
+        "pointOnly": true,
+        "at": "DANA ROAD"
+      }
+    }
   },
   "crewPlan": {
     "date": "2026-12-31",
@@ -136,8 +175,8 @@
     },
     "246": {
       "community": "A Pine Ridge Road resident still reported no power at 5:08 PM. Wells Road had a separate report of wire damage at 9:57 AM.",
-      "note": "The evening Main Street shutoff is separate from this morning’s work at Summer and Walnut.",
-      "source": "RMLD · Jan 1, 2:39 PM and 5 PM EST + evening alert"
+      "note": "The Jan 1 evening shutoff on Main Street is separate from the earlier work at Forest Glen and at Summer and Walnut.",
+      "source": "Town of Reading · Jan 1, 2:37 PM EST and RMLD · 2:39 PM, 5 PM and evening alert"
     },
     "342": {
       "note": "RMLD did not list Wilmington in its Jan 1 focus areas. A resident reported power back on Wilton Drive at 4:44 PM on Dec 31. Individual service may vary.",
@@ -187,7 +226,7 @@
           "ORANGE STREET|BELMONT STREET",
           "BRENTWOOD DRIVE"
         ],
-        "text": "RMLD reported power back at 2:39 PM for the earlier Pearl, Forest Glen and Main outage. The 5 PM update also lists Summer at Walnut, Belmont at Orange and Brentwood Drive as restored."
+        "text": "The town reported the 2 PM outage restored by 2:37 PM. RMLD reported power back on Pearl, Forest Glen and Main at 2:39 PM. The 5 PM update also lists Summer at Walnut, Belmont at Orange and Brentwood Drive as restored."
       },
       {
         "town": 246,
@@ -494,11 +533,10 @@
     [
       246,
       "EASTWAY",
-      "Eastway",
+      "Eastway · Pearl St to Dean Rd",
       "restored",
-      "RMLD reported power restored on Eastway after the earlier pole replacement work was listed.",
-      "RMLD · Dec 31, 4 PM ET",
-      "https://www.rmld.com/AlertCenter.aspx?AID=Outage-Alert-Restoration-Efforts-Continu-10"
+      "The town listed East Way from Pearl Street to Dean Road. The earlier Dec 31 restoration followed separate pole work.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
     ],
     [
       246,
@@ -1078,16 +1116,104 @@
       "FOREST GLEN ROAD|PEARL STREET",
       "Forest Glen Rd & Pearl St",
       "restored",
-      "RMLD reported work complete and power restored at 2:39 PM for affected customers on Pearl Street, Forest Glen Road and Main Street. The outage was estimated to last about two hours. RMLD also listed this intersection as restored at 5 PM after the earlier tree on wires.",
-      "RMLD · Jan 1, 2:39 PM EST and Jan 1, 5 PM EST"
+      "RMLD reported the work complete and power back on Pearl, Forest Glen and Main at 2:39 PM. Its 5 PM update confirmed restoration at Forest Glen and Pearl. The evening Main Street shutoff is separate.",
+      "Town of Reading · Jan 1, 2:37 PM EST and RMLD · Jan 1, 2:39 PM EST and Jan 1, 5 PM EST"
     ],
     [
       246,
       "MAIN STREET",
       "Main St · Franklin St to Forest St",
       "scheduled",
-      "RMLD restored power at 2:39 PM after a separate outage on Pearl, Forest Glen and Main. The evening shutoff between Franklin and Forest is a new plan.",
-      "RMLD · Jan 1, 2:39 PM EST + evening alert"
+      "The town reported power back by 2:37 PM on Main from Salem to Franklin. RMLD reported restoration at 2:39 PM for that separate outage. The evening shutoff covers Franklin to Forest.",
+      "Town of Reading · Jan 1, 2:37 PM EST and RMLD · 2:39 PM EST + evening alert"
+    ],
+    [
+      246,
+      "LOWELL STREET",
+      "Lowell St · Barrows Rd to Intervale Terrace",
+      "restored",
+      "The town included this section of Lowell Street and its side streets. The traffic lights at Lowell, Grove and Willow were also listed.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "INTERVALE TERRACE",
+      "Intervale Terrace",
+      "restored",
+      "The town included Intervale Terrace and the adjoining section of Lowell Street toward Barrows Road.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "JOHN CARVER ROAD",
+      "John Carver Road",
+      "restored",
+      "The town included residents on and around John Carver Road.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "BIRCH MEADOW DRIVE",
+      "Birch Meadow Drive",
+      "restored",
+      "The town included Birch Meadow Drive and the traffic signal at Main Street.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "ARTHUR B LORD DRIVE",
+      "Arthur B. Lord Drive",
+      "restored",
+      "The town included residents on and around Arthur B. Lord Drive.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "OAKLAND ROAD",
+      "Oakland Road",
+      "restored",
+      "The town included residents on and around Oakland Road.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "MAIN STREET",
+      "Main St · Salem St to Franklin St",
+      "restored",
+      "This earlier outage included side streets. RMLD reported power back on Main, Pearl and Forest Glen at 2:39 PM. A separate shutoff between Franklin and Forest was planned for about 6–8:30 PM.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "FOREST STREET",
+      "Forest Street",
+      "restored",
+      "The town included Forest Street and the traffic signal at Main. The later Main Street shutoff ends at Forest Street.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "PEARL STREET",
+      "Pearl St · Putnam Rd to Franklin St",
+      "restored",
+      "This earlier outage included side streets. RMLD reported power back on Pearl, Forest Glen and Main at 2:39 PM.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "WAKEFIELD STREET",
+      "Wakefield Street",
+      "restored",
+      "The town included residents on and around Wakefield Street.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
+    ],
+    [
+      246,
+      "CHARLES STREET",
+      "Charles St · Richard to Dana (approx.)",
+      "restored",
+      "The town listed Charles Street from “Richard” to Dana. The pin marks Dana Road. The other endpoint is unclear because Richards Road does not intersect Charles Street on this map.",
+      "Town of Reading · Jan 1, 2:37 PM EST via RMLD"
     ]
   ],
   "pastWireReports": [
