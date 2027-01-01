@@ -77,7 +77,9 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       for(const r of reports.filter(r=>r[3]==='scheduled'))assert.ok(notice.includes(r[2].replace(' · ', ', ')));
       assert.ok(notice.includes(plannedOutage.sideStreets));
       assert.ok(notice.includes('Summer Drive'));
-      assert.equal(await p.locator('#plan a').getAttribute('href'),townRecovery.url);
+      assert.deepEqual(await p.locator('#plan a').evaluateAll(links=>links.map(a=>a.href)),[plannedOutage.recap.url,townRecovery.url]);
+      assert.match(await p.locator('.route-key').innerText(),/Possible side streets/);
+      assert.ok(await p.evaluate(()=>recapRoutes.length>=recapNames.size&&recapNames.size===26));
       assert.equal(await p.locator('.pin').count(),8);
       const covered=await p.locator('.pin').evaluateAll(pins=>pins.filter(pin=>{
         const rect=pin.getBoundingClientRect();
@@ -85,6 +87,21 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       }).map(pin=>pin.title));
       assert.deepEqual(covered,[]);
       await p.screenshot({path:'source/planned-'+width+'.png'});
+      await activate('#home');
+      for(const q of ['Summit Drive','Redfield Road','Haystack Road','Gazebo Circle','Abigail Way','Augustus Court','Jacob Way']){
+        await search(q+' Reading');
+        assert.equal(await p.locator('#place').innerText(),q+' · Reading');
+        assert.match(await p.locator('#status').innerText(),/Power unknown/);
+        assert.equal(await p.locator('#plan a').getAttribute('href'),plannedOutage.recap.url);
+        assert.equal(await p.locator('.pin[aria-pressed=true]').count(),0);
+        if(q==='Summit Drive'){
+          assert.match(await p.locator('#plan').innerText(),/Summer Drive/);
+          await p.screenshot({path:'source/summit-'+width+'.png'});
+        }
+        await activate('#home');
+      }
+      await search('Gleason Road Reading');
+      assert.equal(await p.locator('#status').innerText(),'No report for this street');
       await activate('#home');
       await search('Rachel Road Reading');
       assert.match(await p.locator('#status').innerText(),/Power unknown/);
@@ -107,7 +124,11 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
           const {axis}=limit,coords=limit.lines.flat().filter((_,i)=>i%2===axis);
           const limits={'MAIN STREET':[10292,11387],'ASH STREET':[10030,10337],'SUMMER AVENUE':[8016,9031]};
           assert.deepEqual([Math.min(...coords),Math.max(...coords)],limits[street]);
-        }else if(plannedOutage.limits[street])assert.ok(limit.pointOnly);
+        }else if(plannedOutage.limits[street]?.approximate){
+          assert.ok(limit.approximate&&limit.lines.length>1);
+          assert.equal(await p.locator('#plan a').getAttribute('href'),plannedOutage.recap.url);
+          assert.ok(await p.evaluate(()=>roadLimit(current).streets.every(k=>streets.some(s=>s.town===246&&s.key===k&&roadLimit(current).lines.some(l=>String(l)===String(s.line))))));
+        }
         if(street==='ASH STREET')await p.screenshot({path:'source/ash-'+width+'.png'});
         await activate('#home');
       }
@@ -191,6 +212,13 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       await p.waitForFunction(z=>camera.z>z,min);
       await activate('#minus');
       await p.waitForFunction(z=>camera.z<=z*1.001,min);
+      assert.equal(await p.locator('#date a').getAttribute('href'),'#planned');
+      await p.goto(app+'#planned');
+      await p.locator('.route-key').waitFor({state:'visible'});
+      assert.equal(await p.locator('.pin').count(),8);
+      await p.reload();
+      await p.locator('.route-key').waitFor({state:'visible'});
+      assert.equal(await p.locator('.pin').count(),8);
       await p.close();
     }
     assert.deepEqual(errors,[]);

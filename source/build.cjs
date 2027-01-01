@@ -74,10 +74,23 @@ if(outage){
   const roads=Object.entries(data.roads[id]).flatMap(([level,lines])=>
     lines.map((line,i)=>({name:data.names[id][level][i],line})));
   const scheduled=batch.reports.filter(r=>r[0]===id&&r[3]==='scheduled');
+  // The Recap graphic provides context, not additional outage reports.
+  // Use our local roads for the drawing, keeping these names out of the pin list.
+  for(const name of outage.recap?.sideRoads||[]){
+    if(!data.places[id][name]||scheduled.some(r=>r[1]===name))throw Error('Check side street '+name);
+  }
   for(const [key,limit] of Object.entries(outage.limits)){
     const row=scheduled.find(r=>r[1]===key);
     if(!row)throw Error('Missing planned outage on '+key);
     if(limit.pointOnly)continue;
+    if(limit.streets){
+      limit.lines=limit.streets.flatMap(name=>{
+        const lines=roads.filter(r=>r.name===name).map(r=>r.line);
+        if(!lines.length)throw Error('Missing street for '+key+': '+name);
+        return lines;
+      });
+      continue;
+    }
     const points=vertices(id,key);
     function crossing(street){
       const other=new Set(vertices(id,street).map(String));

@@ -9,7 +9,7 @@ if(outage){
   $('header p').replaceChildren('This unofficial map combines RMLD notices with ',helper('strong','unverified community reports'),' from Facebook and Reddit (latest comment '+latest+').');
   date.dateTime=outage.start;
   const notice=helper('a',townName(outage.town)+' planned outage · '+outage.window);
-  notice.href='#info';
+  notice.href='#planned';
   notice.onclick=e=>{e.preventDefault();chooseTown(outage.town,true)};
   date.append(notice);
 }else{
@@ -105,7 +105,7 @@ function townLabel(id,x,y,font){
   el.onclick=e=>{if(e.detail===0)chooseTown(id)};
   return el;
 }
-function showPlan(town,row){
+function showPlan(town,row,focusOutage=false){
   const box=$('#plan');box.replaceChildren();box.hidden=true;
   const service=$('#service');
   service.open=row?.kind==='reconnect';
@@ -114,9 +114,20 @@ function showPlan(town,row){
     const item=helper('div','');item.append(helper('strong',name+' '),text);box.append(item);
   };
   if(+town===outage?.town){
+    const recapLink=()=>link('Reading Recap’s map',outage.recap.url);
     if(!row){
+      if(outage.recap){
+        if(focusOutage){
+          const guide=helper('div','','route-key');
+          guide.append(helper('span','RMLD list'),helper('span','Possible side streets'));
+          box.append(guide);
+        }
+        const attribution=helper('small','');
+        attribution.append(recapLink(),' estimates the shaded area from RMLD’s street list. Nearby homes may also be affected.');
+        box.append(attribution);
+      }
       line('Affected areas',scheduled.map(r=>r.label.replace(' · ', ', ')).join(' · '));
-      box.append(helper('p',outage.unmapped+' is also listed, but its location is unclear. '+outage.sideStreets));
+      box.append(helper('p',outage.sideStreets+' The notice lists '+outage.unmapped+', but its location is unclear. The map labels Summit Drive.'));
       box.append(helper('small',outage.reason+' The schedule does not confirm current service.'));
       const recovery=B.townRecovery;
       if(recovery?.town===+town){
@@ -127,6 +138,18 @@ function showPlan(town,row){
       if(crewPlan)box.append(helper('strong',bulletin));
     }else if(row.kind==='scheduled'){
       box.append(helper('p',outage.reason+' '+outage.sideStreets));
+      if(roadLimit(row)?.approximate)box.append('Approximate route based on ',recapLink(),'.');
+      box.hidden=false;
+      return;
+    }else if(recapMatch(row)){
+      const woods=recapMatch(row)==='woods';
+      const route=outage.connections[row.key];
+      const explanation=helper('div','');
+      explanation.append(helper('strong','Planned outage · '+outage.window),recapLink(),
+        woods?' shows the Reading Woods loops. RMLD named the neighborhood without specifying individual buildings.':
+        ' marks '+row.label+' as a possible side street. '+(route?'It connects to '+pretty(route)+'. ':'')+'RMLD included side streets without naming this one.');
+      if(row.key==='SUMMIT DRIVE')explanation.append(' The original notice says “Summer Drive.” That name remains unresolved.');
+      box.append(explanation);
       box.hidden=false;
       return;
     }else if(outage.connections[row.key]){
@@ -166,7 +189,7 @@ function chooseTown(id,focusOutage=false){
     key.hidden=true;info.hidden=false;
     $('#place').textContent=townName(id);
     $('#status').textContent=+id===outage?.town?'Planned outage · '+outage.window:bulletin||'Town update · Unverified';
-    showPlan(id);
+    showPlan(id,null,focusOutage);
     $('#status').style.setProperty('--tone',+id===outage?.town?categories.scheduled[1]:'#416074');
     $('#note').textContent=update.note;
     $('.safety').hidden=true;
@@ -176,9 +199,9 @@ function chooseTown(id,focusOutage=false){
   camera=fitCamera(id);
   if(focusOutage){
     const [w,h]=size(),side=innerHeight<=520&&innerWidth>innerHeight;
-    const {l,r,t,b}=bounds(scheduled.map(r=>r.xy));
+    const {l,r,t,b}=bounds([...plannedRoutes,...recapRoutes]);
     const availableW=w-(side?info.offsetWidth+24:0),availableH=h-70-(side?0:info.offsetHeight+28);
-    const z=Math.max(.105,Math.min((availableW-90)/(r-l),(availableH-58)/(b-t),.54));
+    const z=Math.max(.105,Math.min((availableW-32)/(r-l),(availableH-24)/(b-t),.54));
     camera={x:(l+r)/2-(w-availableW)/(2*z),y:(b+t)/2+(h-availableH-140)/(2*z),z,planned:true};
   }
   draw();
@@ -199,9 +222,9 @@ function choose(row){
   current=row.kind?row:null;
   results.hidden=true;search.value='';key.hidden=true;info.hidden=false;
   $('#place').textContent=row.label+' · '+townName(row.town);
-  const connection=+row.town===outage?.town&&outage.connections[row.key];
+  const connection=+row.town===outage?.town&&(outage.connections[row.key]||recapMatch(row));
   $('#status').textContent=current?tag(row):connection?'Near planned work · Power unknown':'No report for this street';
-  $('#status').style.setProperty('--tone',current?tone(row):'#416074');
+  $('#status').style.setProperty('--tone',current?tone(row):recapMatch(row)?'#923366':'#416074');
   showPlan(row.town,row);
   $('#note').textContent=row.note||'Power status is unknown.';
   $('.safety').hidden=row.kind!=='wire'&&!wireHistory(row);
@@ -227,12 +250,13 @@ function find(){
   const matches=places.filter(p=>terms.every(t=>p.words.some(word=>word.startsWith(t))));
   // Prefer a named town, then relevant reports (including intersections)
   // over a catalog street that has no report on its own.
-  const rank=({row})=>(row.notice?1:row.isTown?6:row.kind==='scheduled'?4:row.kind?2:0)+Number(normalize(row.label)===q);
+  const rank=({row})=>(row.notice?1:row.isTown?6:row.kind==='scheduled'?4:row.kind?2:recapMatch(row)?1:0)+Number(normalize(row.label)===q);
   matches.sort((a,b)=>rank(b)-rank(a));
   if(!matches.length)results.append(helper('small','No matching street or town.'));
   for(const {row} of matches.slice(0,14)){
     const btn=helper('button',row.isTown?row.label:row.label+' · '+townName(row.town));
     if(row.kind){const status=helper('small',tag(row));status.style.color=tone(row);btn.append(status)}
+    else if(recapMatch(row))btn.append(helper('small','Reading Recap · Approximate area'));
     btn.onclick=()=>{
       search.blur();
       if(row.isTown)chooseTown(row.town,row.notice);
@@ -270,4 +294,9 @@ new ResizeObserver(()=>{
   if(focusPlace)centerSelection();
   lastFit=fit;draw();
 }).observe(geo);
-draw();
+function openPlannedLink(){
+  if(outage&&location.hash==='#planned')chooseTown(outage.town,true);
+  else draw();
+}
+window.addEventListener('hashchange',openPlannedLink);
+openPlannedLink();

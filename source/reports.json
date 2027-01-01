@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-01T07:56:08-05:00",
+  "snapshot": "2027-01-01T08:09:57-05:00",
   "latestReport": "2026-12-31T19:59:00-05:00",
   "dated": true,
   "plannedOutage": {
@@ -9,12 +9,24 @@
     "reason": "RMLD scheduled a power shutoff for tree removal, cable repairs and transformer replacement on Summer Avenue.",
     "sideStreets": "RMLD included all side streets off Summer, Walnut and Hopkins.",
     "unmapped": "Summer Drive",
+    "recap": {
+      "url": "https://www.readingrecap.com/2027/01/01/summer-ave-and-main-planned-outage-1-1-27/",
+      "sideRoads": [
+        "BUCKINGHAM DRIVE", "ORCHARD PARK DRIVE", "ROBIN ROAD", "RACHEL ROAD",
+        "CHERRY LANE DRIVE", "KNOLLWOOD ROAD", "CALIFORNIA ROAD", "VIRGINIA ROAD",
+        "INDIANA AVENUE", "PENNSYLVANIA AVENUE", "HOLLY ROAD", "RED GATE LANE",
+        "STRAWBERRY HILL LANE", "ASH HILL ROAD", "CURTIS STREET", "OLD FARM ROAD",
+        "HAYSTACK ROAD", "MILEPOST ROAD", "FAIRMOUNT ROAD", "KENNETH ROAD",
+        "NORTH STREET", "BEAR HILL ROAD", "GAZEBO CIRCLE", "BROOK STREET",
+        "REDFIELD ROAD", "SUMMIT DRIVE"
+      ]
+    },
     "limits": {
       "SUMMER AVENUE": {"from":"OAK STREET","to":"BROOK STREET","axis":0},
       "ASH STREET": {"from":"SHACKFORD ROAD","axis":1},
       "MAIN STREET": {"from":"KNOLLWOOD ROAD","axis":1},
-      "WALNUT STREET": {"pointOnly":true},
-      "READING WOODS": {"pointOnly":true}
+      "WALNUT STREET": {"streets":["WALNUT STREET"],"approximate":true},
+      "READING WOODS": {"streets":["JACOB WAY","ABIGAIL WAY","AUGUSTUS COURT"],"approximate":true}
     }
   },
   "townRecovery": {
@@ -134,10 +146,10 @@
     [246,"ASH STREET","Ash St · Shackford to Wakefield line","scheduled","The planned shutoff covers Ash Street from Shackford Road to the Wakefield town line.","RMLD · Jan 1, 8 AM–noon EST"],
     [246,"CROSS STREET","Cross Street","scheduled","RMLD included Cross Street in the planned outage in south Reading.","RMLD · Jan 1, 8 AM–noon EST"],
     [246,"MAIN STREET","Main St · Knollwood to Stoneham line","scheduled","The planned shutoff covers Main Street from Knollwood Road to the Stoneham town line.","RMLD · Jan 1, 8 AM–noon EST"],
-    [246,"WALNUT STREET","Walnut St · Main to Gleason","scheduled","RMLD described the stretch as Main to Gleason. The road map does not show both intersections, so the pin is approximate.","RMLD · Jan 1, 8 AM–noon EST"],
+    [246,"WALNUT STREET","Walnut St · Main to Gleason","scheduled","RMLD described the limits as Main to Gleason. Reading Recap shows Walnut running from Summer Avenue toward South Street. The exact limits remain unclear.","RMLD · Jan 1, 8 AM–noon EST"],
     [246,"SOUTH STREET","South Street","scheduled","RMLD included South Street in the planned outage in south Reading.","RMLD · Jan 1, 8 AM–noon EST"],
     [246,"HOPKINS STREET","Hopkins Street","scheduled","RMLD included Hopkins Street and its side streets in the planned outage.","RMLD · Jan 1, 8 AM–noon EST"],
-    [246,"READING WOODS","Reading Woods","scheduled","RMLD included Reading Woods. The pin near Jacob Way represents the neighborhood.","RMLD · Jan 1, 8 AM–noon EST"]
+    [246,"READING WOODS","Reading Woods","scheduled","RMLD named the neighborhood. The loops on Reading Recap’s map match Jacob Way, Abigail Way and Augustus Court. Individual buildings were not specified.","RMLD · Jan 1, 8 AM–noon EST"]
   ],
   "pastWireReports": [
     {

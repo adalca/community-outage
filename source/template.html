@@ -147,6 +147,10 @@ if(B.dated){
     const o=B.plannedOutage,notice=$('#plannedNotice');
     notice.hidden=false;
     notice.textContent=o.window+' · '+o.reason+' '+o.sideStreets+' '+o.unmapped+' is listed but could not be located.';
+    if(o.recap){
+      const a=document.createElement('a');a.href=o.recap.url;a.textContent='Reading Recap’s approximate map';
+      notice.append(' ',a,' labels Summit Drive. The boundaries are unconfirmed. ');
+    }
     if(B.townRecovery){
       const a=document.createElement('a');a.href=B.townRecovery.url;a.textContent=B.townRecovery.label;
       notice.append(' ',a);

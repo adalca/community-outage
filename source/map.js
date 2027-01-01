@@ -30,6 +30,26 @@ for(const id of groupIDs){
   });
 }
 const lakes=G.water.map(line=>({line,...bounds([line])}));
+// Keep the listed routes, the secondary source's side streets and the older
+// point reports separate, even when they share the same street name.
+const plannedRoutes=[],recapRoutes=[];
+const plannedEvent=B.plannedOutage;
+const recapNames=new Set(plannedEvent?.recap?.sideRoads);
+function recapMatch(row){
+  if(!plannedEvent||+row.town!==plannedEvent.town||row.kind)return null;
+  if(recapNames.has(row.key))return 'side';
+  if(plannedEvent.limits['READING WOODS']?.streets?.includes(row.key))return 'woods';
+  return null;
+}
+if(plannedEvent){
+  const local=streets.filter(s=>s.town===plannedEvent.town);
+  for(const [town,key,,kind] of B.reports){
+    if(town!==plannedEvent.town||kind!=='scheduled')continue;
+    const lines=plannedEvent.limits[key]?.lines||local.filter(s=>s.key===key).map(s=>s.line);
+    plannedRoutes.push(...lines);
+  }
+  for(const s of local)if(recapNames.has(s.key))recapRoutes.push(s.line);
+}
 let camera,focusPlace=null,pinsOnMap=[],edit=null,frame=0;
 const size=()=>[geo.clientWidth,geo.clientHeight];
 const selectedTown=()=>visitorMode?'all':$('#town').value;
@@ -163,6 +183,14 @@ function draw(exporting=false){
   c.beginPath();for(const area of lakes)if(onMap(area))trace(area.line);
   c.fillStyle='#b2d9e9';c.fill('evenodd');
   c.lineCap='round';c.lineJoin='round';
+  const target=edit?.at||focusPlace;
+  const plan=target?.kind&&roadLimit(target);
+  const overview=visitorMode&&camera.planned&&!target;
+  if(overview&&detail){
+    // A soft corridor around the roads avoids drawing an exact circuit boundary.
+    path([...plannedRoutes,...recapRoutes]);
+    c.strokeStyle='#92429424';c.lineWidth=clip(z*112,10,180);c.stroke();
+  }
   for(const layer of [3,2,1]){
     c.beginPath();for(const s of visible)if(s.level===layer)trace(s.line);
     if(detail){
@@ -173,17 +201,11 @@ function draw(exporting=false){
       c.strokeStyle=['','#a2b8be','#c1d0d1','#d8e0de'][layer];c.lineWidth=[0,1.6,1,.7][layer]*clip(z/.055,1,1.7);c.stroke();
     }
   }
-  const target=edit?.at||focusPlace;
-  const plan=target?.kind&&roadLimit(target);
-  if(visitorMode&&camera.planned&&detail&&!target){
-    c.beginPath();
-    for(const row of scheduled){
-      const limit=roadLimit(row);
-      if(limit?.pointOnly)continue;
-      if(limit?.lines)limit.lines.forEach(trace);
-      else for(const s of visible)if(s.town===row.town&&s.key===row.key)trace(s.line);
-    }
-    c.lineWidth=clip(9*z,3,10);c.strokeStyle='#7440ae';c.stroke();
+  if(overview&&detail){
+    path(recapRoutes);
+    c.lineWidth=clip(7*z,1.5,7);c.strokeStyle='#b25887';c.stroke();
+    path(plannedRoutes);
+    c.lineWidth=clip(15*z,3.3,13);c.strokeStyle='#7440ae';c.stroke();
   }
   if(target && detail&&!plan?.pointOnly){
     const keys=target.key.split('|');
@@ -191,7 +213,8 @@ function draw(exporting=false){
     if(plan?.lines)plan.lines.forEach(trace);
     else if(plan?.segment)trace(plan.segment);
     else for(const s of visible)if(s.town===+target.town&&keys.includes(s.key))trace(s.line);
-    c.lineWidth=clip(9*z,4.5,13);c.strokeStyle=target.kind==='scheduled'?'#7440ae':'#118897';c.stroke();
+    c.lineWidth=clip(9*z,4.5,13);
+    c.strokeStyle=target.kind==='scheduled'?'#7440ae':recapMatch(target)?'#b25887':'#118897';c.stroke();
   }
   c.restore();
   c.setLineDash([5,4]);c.lineWidth=1.25;c.strokeStyle='#78969d';
@@ -209,7 +232,7 @@ function draw(exporting=false){
     c.save();c.translate(x,y);c.rotate(angle);c.font=font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=3.6;c.strokeStyle='rgba(255,255,255,.94)';c.strokeText(text,0,0);c.fillStyle=color;c.fillText(text,0,0);c.restore();
   }
   const pins=$('#pins');pins.replaceChildren();pinsOnMap=[];
-  if(z<.3)for(const id of groupIDs){
+  if(z<.3&&!overview)for(const id of groupIDs){
     if(town!=='all'&&id!==town)continue;
     const [x,y]=project(centers[id]),font='bold '+(visitorMode?(w<490||z<.034?12:16):(w<490?11:14))+'px Segoe UI, Arial',name=townName(id);
     c.font=font;const a=c.measureText(name).width/2;
