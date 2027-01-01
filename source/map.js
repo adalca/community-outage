@@ -6,6 +6,9 @@ const streets=[],historyStack=[];
 function crewAt(row){
   return B.crewPlan?.areas.find(a=>(a.mapTown??a.town)===+row.town&&a.keys.includes(row.key));
 }
+function focusAt(row){
+  return B.restoration?.areas.find(a=>a.town===+row.town&&a.keys.includes(row.key));
+}
 function roadLimit(row){
   if(row.kind==='scheduled')return B.plannedOutage?.limits[row.key];
   return crewAt(row);

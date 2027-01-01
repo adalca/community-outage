@@ -67,9 +67,10 @@ header .intro{flex:1 1 540px;min-width:0}
 <div class="date"><small id="batchLabel">Batch received</small> <b id="date"></b><small id="timeNote">Original post times unavailable</small></div>
 </header>
 <p class="warning"><strong>Dec 28 storm and local outages.</strong> <span id="batchSources"></span>Conditions may have changed. A question does not confirm an outage.</p>
-<div id="wireNote" hidden><span><b>Earlier wire reports</b> on Old Towne Road and Comeau Road. RMLD reported power restored near Comeau but did not confirm wire clearance.</span> Stay at least 35 feet away from downed lines and <a href="https://www.rmld.com/" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
+<div id="wireNote" hidden><span><b>Tree on wires at Forest Glen and Pearl.</b> Earlier reports mentioned wires on Old Towne Road and Comeau Road.</span> Stay at least 35 feet away from downed lines and <a href="https://www.rmld.com/" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
 <details id="bulletin" hidden>
 <summary>RMLD update, unanswered questions and map notes</summary>
+<p id="latestNotice" hidden></p>
 <p id="plannedNotice" hidden></p>
 <p><b>Dec 31, 4 PM ET.</b> <span id="planNotice"></span> RMLD expects individual service repairs after area restoration, toward the end of that window.</p>
 <p>Comment times are Eastern. A resident reporting power back may only be describing their own home.</p>
@@ -127,6 +128,7 @@ const cleanDocument='<!doctype html>'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const G=JSON.parse($('#base').textContent), B=JSON.parse($('#batch').textContent);
 const statusKey={
+  remaining:['#96550a','Partially restored'],focus:['#96550a','RMLD focus area'],
   active:['#ad3329','RMLD area outage'],unknown:['#53697a','Power unknown'],
   scheduled:['#7440ae','Planned · 8 AM–noon'],
   planned:['#96550a','Planned repairs'],tree:['#53697a','Earlier tree plan'],damage:['#53697a','Cable damage reported'],
@@ -144,6 +146,11 @@ if(B.dated){
   $('#batchSources').textContent='This snapshot combines community reports with RMLD updates. Reading Recap estimates street locations. ';
   $('#bulletin').hidden=$('#wireNote').hidden=false;
   $('#planNotice').textContent=B.crewPlan?.notice||'';
+  if(B.restoration){
+    const latest=$('#latestNotice');
+    latest.hidden=false;
+    latest.textContent='RMLD · '+B.restoration.time+' · '+B.restoration.notice+' '+B.restoration.service;
+  }
   if(B.plannedOutage){
     const o=B.plannedOutage,notice=$('#plannedNotice');
     notice.hidden=false;
@@ -171,11 +178,11 @@ if(B.pasted){
 const helper=(tag,txt,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el};
 const townName=id=>G.towns[id].name;
 const filters={'All places':()=>true,'Community':r=>/comment|community|discussion/i.test(r.source),
-  'Outages':r=>['active','reported','out','wire','report'].includes(r.kind),
+  'Outages':r=>['active','reported','out','wire','report','remaining'].includes(r.kind),
   'Planned':r=>r.kind==='scheduled',
   'RMLD':r=>r.kind==='active'||/RMLD/.test(r.source)||crewAt(r),
-  'Repairs':r=>['work','planned','progress','evening','enroute','tree','cleared','complete','reconnect'].includes(r.kind),
-  'Restoration':r=>['mixed','partial','back','restored'].includes(r.kind),
+  'Repairs':r=>['work','planned','progress','evening','enroute','tree','cleared','complete','reconnect','focus','remaining'].includes(r.kind),
+  'Restoration':r=>['mixed','partial','back','restored','remaining'].includes(r.kind),
   'Questions':r=>r.kind==='ask','Wires':r=>r.kind==='wire'||wireHistory(r),'Signals':r=>r.kind==='signal'};
 let filter='All places',shown=[],current=null;
 const groupIDs=Object.keys(G.towns).sort((a,b)=>townName(a).localeCompare(townName(b)));
@@ -189,8 +196,9 @@ const tone=r=>statusKey[r.kind][0];
 const tag=r=>statusKey[r.kind][1];
 function detailNote(r){
   if(r.kind==='scheduled')return r.note+' '+B.plannedOutage.sideStreets;
-  const item=B.utility?.cases.find(c=>c.town===r.town&&c.key===r.key);
-  if(item)return 'RMLD #'+item.id+' · '+item.count+' customers out near '+item.area+' as of '+stamp+'. '+r.note;
+  const item=B.utility?.cases.find(c=>!c.superseded&&c.town===r.town&&c.key===r.key);
+  if(item)return r.note+' Earlier RMLD map #'+item.id+' · '+item.count+' customers out near '+item.area+' as of '+formatDate(B.utility.at||B.snapshot)+'.';
+  if(focusAt(r))return r.note;
   const area=crewAt(r);
   return area&&area.status!==r.kind?'RMLD · Dec 31, '+B.crewPlan.time+' · '+statusKey[area.status][1]+' — '+area.label+'. '+r.note:r.note;
 }

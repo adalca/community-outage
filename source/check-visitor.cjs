@@ -5,7 +5,14 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 process.chdir(path.dirname(__dirname));
 const app=pathToFileURL(path.resolve('publish/index.html')).href;
-const {reports,townNotes,crewPlan,plannedOutage,townRecovery,utility}=require('./reports.json');
+const {reports,townNotes,crewPlan,plannedOutage,townRecovery,utility,restoration,snapshot}=require('./reports.json');
+assert.ok(new Date(utility.at)<new Date(snapshot));
+assert.equal(restoration.areas.flatMap(a=>a.keys).length,21);
+for(const a of restoration.areas)for(const key of a.keys){
+  const matches=reports.filter(r=>r[0]===a.town&&r[1]===key);
+  assert.equal(matches.length,1,key);
+  assert.ok(matches[0][5].includes(restoration.time),key);
+}
 const totals={164:137,213:176,246:84,342:0};
 assert.equal(utility.cases.length,18);
 assert.equal(new Set(utility.cases.map(c=>c.id)).size,18);
@@ -14,7 +21,8 @@ for(const [town,n] of Object.entries(totals)){
 }
 for(const c of utility.cases){
   assert.ok(c.count>0);
-  assert.equal(reports.filter(r=>r[0]===c.town&&r[1]===c.key&&['active','wire'].includes(r[3])).length,1);
+  const kinds=c.superseded?['restored']:['active','wire'];
+  assert.equal(reports.filter(r=>r[0]===c.town&&r[1]===c.key&&kinds.includes(r[3])).length,1);
 }
 assert.equal(reports.filter(r=>r[3]==='scheduled').length,8);
 assert.equal(plannedOutage.start,'2027-01-01T08:00:00-05:00');
@@ -38,8 +46,8 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       await p.waitForFunction(()=>window.document.querySelectorAll('.pin').length);
       assert.match(await p.locator('#date').innerText(),/Reading planned outage · Jan 1, 8 AM–noon EST/);
       assert.match(await p.locator('header p').innerText(),/unverified community reports/);
-      assert.match(await p.locator('header p').innerText(),/Jan 1, 8:34 AM EST.*397 customers out/);
-      assert.equal(await p.locator('header p a').getAttribute('href'),utility.url);
+      assert.match(await p.locator('header p').innerText(),/Jan 1, 9 AM EST/);
+      assert.doesNotMatch(await p.locator('header p').innerText(),/397 customers out/);
       const local=reports.filter(r=>r[3]==='back');
       assert.equal(await p.locator('.pin.reported-back svg').count(),local.length);
       assert.equal(await p.locator('#key .reported-back svg').count(),1);
@@ -68,11 +76,12 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
             pin.click();
             if(!!$('#status .reported-back')!==(row.kind==='back'))problems.push('Wrong detail checkmark '+row.id);
             if($('#note').textContent!==row.note||info.hidden||!hit($('.pin[aria-pressed=true]')))problems.push('Wrong selection '+row.id);
-            const plan=crewAt(row);
+            const plan=!focusAt(row)&&crewAt(row);
+            if(focusAt(row)&&$('#plan').textContent.includes('Earlier RMLD update'))problems.push('Superseded crew plan '+row.id);
             if(plan&&(!$('#plan').textContent.includes(plan.label)||!$('#plan').textContent.includes(tags[plan.status][1].split(' · ')[0])||
               (row.kind!==plan.status&&!(['back','restored'].includes(row.kind)&&plan.status==='progress')&&
                 !(row.kind==='active'&&['evening','enroute'].includes(plan.status)))))problems.push('Wrong crew plan '+row.id);
-            if(['active','wire'].includes(row.kind)){
+            if(row.kind==='active'||(row.kind==='wire'&&caseAt(row))){
               const c=caseAt(row);
               if(!c||!$('#plan').textContent.includes('Case #'+c.id)||!$('#plan').textContent.includes(c.count+' customers out')||
                 !$('#plan a[href="'+utility.recap+'"]'))problems.push('Missing outage data '+row.id);
@@ -103,6 +112,7 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       const notice=await p.locator('#plan').innerText();
       for(const r of reports.filter(r=>r[3]==='scheduled'))assert.ok(notice.includes(r[2].replace(' · ', ', ')));
       assert.ok(notice.includes(plannedOutage.sideStreets));
+      assert.ok(notice.includes(plannedOutage.progress));
       assert.ok(notice.includes('Summer Drive'));
       assert.deepEqual(await p.locator('#plan a').evaluateAll(links=>links.map(a=>a.href)),[plannedOutage.recap.url,townRecovery.url]);
       assert.match(await p.locator('.route-key').innerText(),/Possible side streets/);
@@ -171,6 +181,9 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         assert.equal(await p.locator('#source').innerText(),townNotes[id].source);
         const plan=await p.locator('#plan').innerText();
         assert.ok(plan.includes(crewPlan.notice));
+        assert.ok(plan.includes('Earlier map · Jan 1, 8:34 AM EST'));
+        assert.ok(plan.includes(restoration.service));
+        for(const area of restoration.areas.filter(a=>a.town===id))assert.ok(plan.includes(area.text));
         assert.ok(plan.includes(totals[id]?totals[id]+' customers out across ':'No customers listed without power'));
         for(const area of crewPlan.areas.filter(a=>a.town===id))assert.ok(plan.includes(area.label));
         assert.ok(await p.locator('#home').isVisible());
@@ -182,7 +195,7 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       assert.equal(await p.locator('#note').innerText(),townNotes[213].note);
       await p.screenshot({path:'source/town-'+width+'.png'});
       await activate('#home');
-      for(const [q,expected] of [['Liberty Street','Bancroft & Liberty'],['Shawsheen Ave','Cushing and Wilton'],['Bates North Reading','Bates Avenue'],['Bates Wilmington','Bates Avenue'],['North Main Street Lynnfield','North Main Street'],['Oakdale Road','Oakdale Road area'],['Daventry','Daventry Court'],['Comeau Road','Comeau Road & Lakeside']]){
+      for(const [q,expected] of [['Liberty Street','Bancroft & Liberty'],['Shawsheen Ave','Cushing and Wilton'],['Bates North Reading','Bates Avenue'],['Bates Wilmington','Bates Avenue'],['North Main Street Lynnfield','North Main Street'],['Oakdale Road','Oakdale Rd & Meade Rd'],['Daventry','Daventry Court'],['Comeau Road','Comeau Road & Lakeside']]){
         await search(q);
         assert.ok((await p.locator('#plan').innerText()).includes(expected),q);
         if(q==='Shawsheen Ave'){
@@ -203,8 +216,8 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       for(const [q,label,status,fragment] of [
         ['Pine Ridge Rd Reading','Pine Ridge Road · Reading','RMLD outage · Approximate area','46 customers out'],
         ['Sullivan Rd','Sullivan Road · North Reading','Update requested','9:10 AM'],
-        ['Navillus Rd','Navillus Road · North Reading','RMLD outage · Approximate area','27 customers out'],
-        ['Westward Circle','Westward Circle · North Reading','Power back · Community report','7:59 PM'],
+        ['Navillus Rd','Navillus Road · North Reading','Restored · RMLD','9 AM EST'],
+        ['Westward Circle','Westward Circle · North Reading','Partially restored · Repairs remain','7:59 PM'],
         ['Westchester Drive','Westchester Drive · North Reading','Earlier report · Power unknown','8:32 AM'],
         ['Wilton Drive','Wilton Drive · Wilmington','Restored · RMLD','4:44 PM'],
         ['Haverhill St Reading','Haverhill Street area · Reading','Restored · RMLD','6:34 PM'],
@@ -212,7 +225,14 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         ['Willow St Reading','Willow Street · Reading','Work in progress','4 PM EST'],
         ['Huntingdon and Grey','Huntingdon Rd & Grey Ln · Lynnfield','RMLD outage · Approximate area','5:31 PM'],
         ['Caroline Road','Caroline Road · North Reading','Road blockage reported','Town inferred'],
-        ['Elm St North Reading','Elm Street · North Reading','Tree removal reported · Power unknown','6:17 PM'],
+        ['Elm St North Reading','Upper Elm Street · North Reading','Repairs planned · Tentative','6:17 PM'],
+        ['Richards Road','Richards Road · Reading','RMLD focus area · Power unknown','Tamarack'],
+        ['Timberneck','Timberneck Drive · Reading','RMLD focus area · Power unknown','65 customers'],
+        ['Tamarack','Tamarack Road · Reading','RMLD focus area · Power unknown','Richards'],
+        ['Forest Glen at Pearl','Forest Glen Rd & Pearl St · Reading','Wires reported','tree on wires'],
+        ['Summer at Walnut Reading','Summer Ave & Walnut St · Reading','Work in progress','9 AM'],
+        ['Brentwood','Brentwood Drive · Reading','Restored · RMLD','9 AM EST'],
+        ['Old Tower Rd','Old Towne Road · Lynnfield','Wires reported','tentative'],
         ['Elm at Orchard','Elm St & Orchard Dr · North Reading','Earlier tree crew plan','24–72 hours'],
         ['Lafayette Reading','Main St & Lafayette Rd · Reading','Earlier tree crew plan','24–72 hours'],
         ['Heritage Lynnfield','Heritage Lane · Lynnfield','Restored · RMLD','Nearby · 34 customers out'],
@@ -227,7 +247,11 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         assert.equal(await p.locator('#place').innerText(),label);
         assert.equal(await p.locator('#status').innerText(),status);
         assert.ok((await p.locator('#info').innerText()).includes(fragment),q);
-        if(q==='Westward Circle')await p.screenshot({path:'source/back-'+width+'.png'});
+        if(q==='Navillus Rd')assert.doesNotMatch(await p.locator('#plan').innerText(),/Case #12623/);
+        if(q==='Westward Circle'){
+          assert.doesNotMatch(await p.locator('#info').innerText(),/Work in progress/);
+          await p.screenshot({path:'source/back-'+width+'.png'});
+        }
         await activate('#home');
       }
       for(const [q,place,fragment] of [
