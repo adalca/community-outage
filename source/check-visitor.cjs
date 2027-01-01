@@ -28,6 +28,13 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       await p.waitForFunction(()=>window.document.querySelectorAll('.pin').length);
       assert.match(await p.locator('#date').innerText(),/Reading planned outage · Jan 1, 8 AM–noon EST/);
       assert.match(await p.locator('header p').innerText(),/unverified community reports/);
+      const local=reports.filter(r=>r[3]==='back');
+      assert.equal(await p.locator('.pin.reported-back svg').count(),local.length);
+      assert.equal(await p.locator('#key .reported-back svg').count(),1);
+      assert.ok(await p.evaluate(()=>{
+        const cluster=makePin({group:'local',members:shown.filter(r=>r.kind==='back')});
+        return cluster.classList.contains('reported-back')&&cluster.querySelector('svg')&&cluster.textContent===String(shown.filter(r=>r.kind==='back').length);
+      }));
       await p.screenshot({path:'source/simple-'+width+'.png'});
       assert.equal(await p.locator('#info:visible,aside,.filters,#add,#save').count(),0);
       assert.equal(await p.locator('button:visible:not(.pin):not(.town-label)').count(),2);
@@ -45,7 +52,9 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
           const pin=document.querySelector('.pin[data-id="'+row.id+'"]');
           if(!hit(pin))problems.push('Missing or covered '+row.id);
           if(pin){
+            if(pin.classList.contains('reported-back')!==(row.kind==='back'))problems.push('Wrong community checkmark '+row.id);
             pin.click();
+            if(!!$('#status .reported-back')!==(row.kind==='back'))problems.push('Wrong detail checkmark '+row.id);
             if($('#note').textContent!==row.note||info.hidden||!hit($('.pin[aria-pressed=true]')))problems.push('Wrong selection '+row.id);
             const plan=crewAt(row);
             if(plan&&(!$('#plan').textContent.includes(plan.label)||!$('#plan').textContent.includes(tags[plan.status][1].split(' · ')[0])||
@@ -192,6 +201,7 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         assert.equal(await p.locator('#place').innerText(),label);
         assert.equal(await p.locator('#status').innerText(),status);
         assert.ok((await p.locator('#info').innerText()).includes(fragment),q);
+        if(q==='Westward Circle')await p.screenshot({path:'source/back-'+width+'.png'});
         await activate('#home');
       }
       for(const [q,place,fragment] of [

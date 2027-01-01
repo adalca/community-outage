@@ -24,7 +24,7 @@ const categories={
   outage:['Outage','#cf432f','<path d="M14 2 4.5 14H11l-1 8 9.5-12H13z" fill="currentColor"/>'],
   repair:['Repairs','#af630c','<path d="M14 5a6 6 0 0 1 5-1.8l-4.3 4.3 2 2 4.3-4.3a6 6 0 0 1-7.7 7.7L6 20.2a2 2 0 1 1-2.8-2.8l7.3-7.3A6 6 0 0 1 14 5Z" fill="currentColor"/>'],
   restored:['RMLD restored','#10775b','<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
-  local:['Reported back','#286794','<path d="M3 3h18v14H10l-6 4v-4H3Z" stroke-width="2"/><path d="m8 10 3 3 5-6" stroke-width="2.2"/>'],
+  local:['Reported back','#14654f','<path d="m4 12 5 5L20 6" stroke-width="2.4"/>'],
   wires:['Wires','#9f203f','<path d="M11 4a1.15 1.15 0 0 1 2 0l9 15a1 1 0 0 1-1 1.5H3A1 1 0 0 1 2 19z" stroke-width="1.9"/><path d="M12 9v4.5M12 17h.01" stroke-width="2.3"/>'],
   other:['Other','#536e81','<path d="M8 8a4 4 0 1 1 6 3.45c-1.6.9-2 1.15-2 3M12 19h.01" stroke-width="2.7"/>']
 };
@@ -44,6 +44,7 @@ const tag=r=>tags[r.kind][1]+(wireHistory(r)?' · Earlier wire report':'');
 const tone=r=>categories[category(r)][1];
 function symbol(el,group){
   const [,color,icon]=categories[group];
+  if(group==='local')el.classList.add('reported-back');
   el.style.setProperty('--tone',color);
   el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg>';
   return el;
@@ -55,8 +56,8 @@ for(const [group,[name]] of Object.entries(categories)){
 }
 function makePin(r){
   const pin=helper('button','','pin');
-  if(r.members)pin.textContent=r.members.length;
-  else symbol(pin,category(r));
+  if(!r.members||category(r)==='local')symbol(pin,category(r));
+  if(r.members)pin.append(String(r.members.length));
   if(wireHistory(r))pin.classList.add('wire-history');
   return pin;
 }
@@ -224,6 +225,7 @@ function choose(row){
   $('#place').textContent=row.label+' · '+townName(row.town);
   const connection=+row.town===outage?.town&&(outage.connections[row.key]||recapMatch(row));
   $('#status').textContent=current?tag(row):connection?'Near planned work · Power unknown':'No report for this street';
+  if(row.kind==='back')$('#status').prepend(symbol(helper('span','','symbol'),'local'));
   $('#status').style.setProperty('--tone',current?tone(row):recapMatch(row)?'#923366':'#416074');
   showPlan(row.town,row);
   $('#note').textContent=row.note||'Power status is unknown.';

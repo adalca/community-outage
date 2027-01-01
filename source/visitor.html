@@ -35,6 +35,12 @@ a{color:#146479;text-underline-offset:3px}
 .pin:enabled:hover,.pin[aria-pressed=true],.pin:focus-visible{z-index:2;outline:2px solid #153d49;outline-offset:1px;background:var(--tone)}
 .pin[aria-pressed=true]{box-shadow:0 0 0 9px #143a4c29}
 .pin.cluster{box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 22%,transparent),0 1px 4px #17333d44}
+.reported-back,.pin.reported-back:is(:hover,:focus-visible,[aria-pressed=true]){background:#c8f3dd;color:var(--tone);outline-offset:2px}
+.reported-back::before{content:"";position:absolute;inset:0;border:1px solid #45947b;border-radius:50%;pointer-events:none}
+.symbol.reported-back{position:relative}
+.pin.cluster.reported-back{display:flex;align-items:center;justify-content:center;font-size:11px}
+.pin.cluster.reported-back svg{width:45%}
+#status .symbol{vertical-align:middle;margin-right:5px;width:17px;height:17px}
 .pin.wire-history{box-shadow:0 0 0 2px #9f203f,0 1px 5px #17333d44}
 .locate,.controls,#results,#info,#key{position:absolute;background:#fff;border-radius:12px;box-shadow:0 2px 8px #17343b1c,0 0 0 1px #17343b12}
 .locate{top:18px;left:20px;width:min(306px,calc(100% - 90px));z-index:4}
