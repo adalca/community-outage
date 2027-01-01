@@ -15,7 +15,7 @@ const {
     townNotes,
     crewPlan,
     plannedOutage,
-    townRecovery,
+    earlierPlannedOutage,
     utility,
     restoration,
     snapshot,
@@ -43,7 +43,9 @@ for (const [town, n] of Object.entries(totals)) {
 
 for (const c of utility.cases) {
     assert.ok(c.count > 0);
-    const kinds = c.superseded ? ['restored'] : ['active', 'wire'];
+    const kinds = c.superseded
+        ? ['restored', 'progress', 'queued', 'unknown']
+        : ['active', 'wire'];
     assert.equal(
         reports.filter(r => r[0] === c.town && r[1] === c.key && kinds.includes(r[3]))
             .length,
@@ -51,8 +53,10 @@ for (const c of utility.cases) {
     );
 }
 
-assert.equal(reports.filter(r => r[3] === 'scheduled').length, 8);
-assert.equal(plannedOutage.start, '2027-01-01T08:00:00-05:00');
+assert.equal(reports.filter(r => r[3] === 'scheduled').length, 1);
+assert.equal(plannedOutage.start, '2027-01-01T18:00:00-05:00');
+assert.equal(plannedOutage.end, '2027-01-01T20:30:00-05:00');
+assert.equal(earlierPlannedOutage.reports.length, 8);
 assert.equal(crewPlan.time, '4 PM EST');
 assert.equal(crewPlan.areas.length, 16);
 for (const [status, count] of Object.entries({
@@ -95,14 +99,14 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
             await p.waitForFunction(() => window.document.querySelectorAll('.pin').length);
             assert.match(
                 await p.locator('#date').innerText(),
-                /Reading planned outage · Jan 1, 8 AM–noon EST/
+                /Reading · Main St planned outage · approx. 6–8:30 PM EST/
             );
             assert.match(
                 await p.locator('header p').innerText(),
                 /unverified community reports/
             );
-            assert.match(await p.locator('header p').innerText(), /Jan 1, 9 AM EST/);
-            assert.match(await p.locator('header p').innerText(), /through 10:27 AM EST/);
+            assert.match(await p.locator('header p').innerText(), /Jan 1, 5 PM EST/);
+            assert.match(await p.locator('header p').innerText(), /through 5:08 PM EST/);
             assert.doesNotMatch(
                 await p.locator('header p').innerText(),
                 /397 customers out/
@@ -272,23 +276,19 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 assert.ok(notice.includes(r[2].replace(' · ', ', ')));
             }
             assert.ok(notice.includes(plannedOutage.sideStreets));
-            assert.ok(notice.includes(plannedOutage.progress));
-            assert.ok(notice.includes(plannedOutage.comment));
-            assert.ok(notice.includes('Summer Drive'));
-            assert.deepEqual(
-                await p.locator('#plan a').evaluateAll(links => links.map(a => a.href)),
-                [plannedOutage.recap.url, townRecovery.url]
-            );
+            assert.ok(notice.includes(plannedOutage.reason));
+            assert.doesNotMatch(notice, /Summer|noon|undefined/);
             assert.match(
                 await p.locator('.route-key').innerText(),
                 /Possible side streets/
             );
-            assert.ok(
-                await p.evaluate(
-                    () => recapRoutes.length >= recapNames.size && recapNames.size === 26
-                )
-            );
-            assert.equal(await p.locator('.pin').count(), 8);
+            assert.equal(await p.locator('.pin').count(), 1);
+            const connections = await p.evaluate(() => Object.keys(outage.connections));
+            assert.equal(connections.length, 9);
+            assert.ok(connections.includes('VETERANS WAY'));
+            for (const name of ['FRANKLIN STREET', 'FOREST STREET', 'FOREST GLEN ROAD']) {
+                assert.ok(!connections.includes(name));
+            }
 
             const covered = await p.locator('.pin').evaluateAll(pins =>
                 pins
@@ -309,108 +309,40 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
             await p.screenshot({ path: 'source/planned-' + width + '.png' });
             await activate('#home');
 
-            for (const q of [
-                'Summit Drive',
-                'Redfield Road',
-                'Haystack Road',
-                'Gazebo Circle',
-                'Abigail Way',
-                'Augustus Court',
-                'Jacob Way',
-            ]) {
-                await search(q + ' Reading');
-                assert.equal(await p.locator('#place').innerText(), q + ' · Reading');
-                assert.match(await p.locator('#status').innerText(), /Power unknown/);
-                assert.equal(
-                    await p.locator('#plan a').getAttribute('href'),
-                    plannedOutage.recap.url
-                );
-                assert.equal(await p.locator('.pin[aria-pressed=true]').count(), 0);
-                if (q === 'Summit Drive') {
-                    assert.match(await p.locator('#plan').innerText(), /Summer Drive/);
-                    await p.screenshot({ path: 'source/summit-' + width + '.png' });
-                }
-                await activate('#home');
-            }
-            await search('Gleason Road Reading');
+            await search('Main St Reading');
             assert.equal(
-                await p.locator('#status').innerText(),
-                'Nearby outage · Power unknown'
+                await p.locator('#place').innerText(),
+                'Main St · Franklin St to Forest St · Reading'
             );
-            assert.match(await p.locator('#plan').innerText(), /Case #12641/);
-            assert.doesNotMatch(await p.locator('#plan').innerText(), /Planned outage/);
-            await activate('#home');
-            await search('Rachel Road Reading');
-            assert.match(await p.locator('#status').innerText(), /Power unknown/);
-            assert.match(await p.locator('#plan').innerText(), /connects to Summer Avenue/);
-            assert.equal(await p.locator('.pin[aria-pressed=true]').count(), 0);
-            await activate('#home');
-            await search('Summer Dr Reading');
-            assert.equal(await p.locator('#place').innerText(), 'Reading');
-            assert.ok(
-                (await p.locator('#plan').innerText()).includes('location is unclear')
+            assert.match(await p.locator('#status').innerText(), /approx. 6–8:30 PM/);
+            assert.match(await p.locator('#note').innerText(), /2:39 PM.*separate outage/);
+
+            // Trace a continuous north-south section between the two junctions.
+            const sections = await p.evaluate(() =>
+                roadLimit(current).lines.map(line =>
+                    [line[1], line.at(-1)].sort((a, b) => a - b)
+                )
             );
-            assert.equal(await p.locator('.pin[aria-pressed=true]').count(), 0);
-            await activate('#home');
-
-            for (const [q, street] of [
-                ['Summer St Reading', 'SUMMER AVENUE'],
-                ['Ash St Reading', 'ASH STREET'],
-                ['Main St Reading', 'MAIN STREET'],
-                ['Walnut St Reading', 'WALNUT STREET'],
-                ['Reading Woods', 'READING WOODS'],
-                ['Cross St Reading', 'CROSS STREET'],
-                ['South Street Reading', 'SOUTH STREET'],
-                ['Hopkins St', 'HOPKINS STREET'],
-            ]) {
-                await search(q);
-                assert.equal(await p.evaluate(() => current?.key), street, q);
-                assert.equal(
-                    await p.locator('#status').innerText(),
-                    'Planned outage · ' + plannedOutage.window
-                );
-                assert.ok(!(await p.locator('#plan').innerText()).includes('24–72'));
-                const limit = await p.evaluate(() => roadLimit(current));
-                if (plannedOutage.limits[street]?.from) {
-                    assert.ok(limit.lines.length > 1);
-                    const { axis } = limit;
-                    const coords = limit.lines.flat().filter((_, i) => i % 2 === axis);
-                    const limits = {
-                        'MAIN STREET': [10292, 11387],
-                        'ASH STREET': [10030, 10337],
-                        'SUMMER AVENUE': [8016, 9031],
-                    };
-                    assert.deepEqual(
-                        [Math.min(...coords), Math.max(...coords)],
-                        limits[street]
-                    );
-                } else if (plannedOutage.limits[street]?.approximate) {
-                    assert.ok(limit.approximate && limit.lines.length > 1);
-                    assert.equal(
-                        await p.locator('#plan a').getAttribute('href'),
-                        plannedOutage.recap.url
-                    );
-                    assert.ok(
-                        await p.evaluate(() =>
-                            roadLimit(current).streets.every(k =>
-                                streets.some(
-                                    s =>
-                                        s.town === 246 &&
-                                        s.key === k &&
-                                        roadLimit(current).lines.some(
-                                            l => String(l) === String(s.line)
-                                        )
-                                )
-                            )
-                        )
-                    );
-                }
-                if (street === 'ASH STREET') {
-                    await p.screenshot({ path: 'source/ash-' + width + '.png' });
-                }
-
-                await activate('#home');
+            sections.sort((a, b) => a[0] - b[0]);
+            assert.equal(sections[0][0], 6183);
+            assert.equal(sections.at(-1)[1], 7516);
+            for (let i = 1; i < sections.length; i++) {
+                assert.equal(sections[i - 1][1], sections[i][0]);
             }
+            await activate('#home');
+
+            await search('Nelson Ave Reading');
+            assert.match(await p.locator('#plan').innerText(), /Possible side street/);
+            assert.match(await p.locator('#status').innerText(), /Power unknown/);
+            await activate('#home');
+
+            await search('Summit Drive Reading');
+            assert.doesNotMatch(
+                await p.locator('#info').innerText(),
+                /Planned outage|6–8:30/
+            );
+            await activate('#home');
+
             await search('Edgewood');
             assert.equal(await p.locator('#note').innerText(), reports[7][4]);
             await p.keyboard.press('Escape');
@@ -464,7 +396,6 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 ['Bates North Reading', 'Bates Avenue'],
                 ['Bates Wilmington', 'Bates Avenue'],
                 ['North Main Street Lynnfield', 'North Main Street'],
-                ['Oakdale Road', 'Oakdale Rd & Meade Rd'],
                 ['Daventry', 'Daventry Court'],
                 ['Comeau Road', 'Comeau Road & Lakeside'],
             ]) {
@@ -500,8 +431,8 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 [
                     'Pine Ridge Rd Reading',
                     'Pine Ridge Road · Reading',
-                    'RMLD outage · Approximate area',
-                    '46 customers out',
+                    'Work in progress',
+                    '5:08 PM',
                 ],
                 [
                     'Sullivan Rd',
@@ -513,12 +444,12 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                     'Navillus Rd',
                     'Navillus Road · North Reading',
                     'Restored · RMLD',
-                    '9 AM EST',
+                    '5 PM EST',
                 ],
                 [
                     'Westward Circle',
                     'Westward Circle · North Reading',
-                    'Partially restored · Repairs remain',
+                    'Restored · RMLD',
                     '7:59 PM',
                 ],
                 [
@@ -544,8 +475,8 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 [
                     'Huntingdon and Grey',
                     'Huntingdon Rd & Grey Ln · Lynnfield',
-                    'RMLD outage · Approximate area',
-                    'Verizon had set the poles',
+                    'Work in progress',
+                    'line crews on scene',
                 ],
                 [
                     'Caroline Road',
@@ -556,50 +487,50 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 [
                     'Elm St North Reading',
                     'Upper Elm Street · North Reading',
-                    'Repairs planned · Tentative',
-                    '6:17 PM',
+                    'Work completed · Power unconfirmed',
+                    'upper Elm Street repairs complete',
                 ],
                 [
                     'Richards Road',
                     'Richards Road · Reading',
-                    'RMLD focus area · Power unknown',
+                    'No outage · RMLD',
                     'Tamarack',
                 ],
                 [
                     'Timberneck',
                     'Timberneck Drive · Reading',
-                    'RMLD focus area · Power unknown',
-                    '65 customers',
+                    'No outage · RMLD',
+                    'Verizon set the pole',
                 ],
-                [
-                    'Tamarack',
-                    'Tamarack Road · Reading',
-                    'RMLD focus area · Power unknown',
-                    'Richards',
-                ],
+                ['Tamarack', 'Tamarack Road · Reading', 'No outage · RMLD', 'Richards'],
                 [
                     'Forest Glen at Pearl',
                     'Forest Glen Rd & Pearl St · Reading',
-                    'Wires reported',
-                    'tree on wires',
+                    'Restored · RMLD · Earlier wire report',
+                    '2:39 PM',
                 ],
                 [
                     'Summer at Walnut Reading',
                     'Summer Ave & Walnut St · Reading',
-                    'Work in progress',
-                    '9 AM',
+                    'Restored · RMLD',
+                    'morning tree and repair work',
                 ],
-                ['Brentwood', 'Brentwood Drive · Reading', 'Restored · RMLD', '9 AM EST'],
+                [
+                    'Brentwood',
+                    'Brentwood Drive · Reading',
+                    'Restored · RMLD',
+                    'Possible side street',
+                ],
                 [
                     'Old Tower Rd',
                     'Olde Towne Road · Lynnfield',
-                    'Wires reported',
-                    'tentative',
+                    'Awaiting crew · Earlier wire report',
+                    'Pine Street crew',
                 ],
                 [
                     'Olde Towne Road',
                     'Olde Towne Road · Lynnfield',
-                    'Wires reported',
+                    'Awaiting crew · Earlier wire report',
                     '100+ hours without power',
                 ],
                 [
@@ -612,7 +543,7 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                     'Lafayette Reading',
                     'Main St & Lafayette Rd · Reading',
                     'Earlier tree crew plan',
-                    '24–72 hours',
+                    'Possible side street',
                 ],
                 [
                     'Heritage Lynnfield',
@@ -635,27 +566,42 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                 [
                     'Orchard Lane Lynnfield',
                     'Orchard Lane · Lynnfield',
-                    'RMLD outage · Approximate area',
-                    '4 customers out',
+                    'Restored · RMLD',
+                    'Baldwin Lane',
                 ],
                 [
                     'Baldwin Lane',
                     'Baldwin Lane · Lynnfield',
-                    'Reconnection requested',
-                    'Nearby · 4 customers out',
+                    'Restored · RMLD',
+                    'individual reconnection request',
                 ],
                 [
                     'Meade Rd',
                     'Meade Road · North Reading',
-                    'Nearby outage · Power unknown',
-                    '112 customers out',
+                    'No report for this street',
+                    'Power status is unknown',
                 ],
                 [
                     'Linnea Lane',
                     'Linnea Lane · Reading',
-                    'RMLD outage · Approximate area',
+                    'Earlier report · Power unknown',
                     '7:43 AM',
                 ],
+                [
+                    'Oakdale Road',
+                    'Oakdale Road area near Lee Rd · North Reading',
+                    'Restored · RMLD',
+                    'Oakdale area restored',
+                ],
+                ['Tappan', 'Tappan Way · Lynnfield', 'Line crew assigned', 'Verizon set'],
+                ['Hutchins', 'Hutchins Circle · Lynnfield', 'Awaiting crew', 'Tappan crew'],
+                [
+                    'Pine St Lynnfield',
+                    'Pine Street · Lynnfield',
+                    'Work in progress',
+                    'Olde Towne',
+                ],
+                ['Apple Hill', 'Apple Hill area · Lynnfield', 'Restored · RMLD', 'Cider'],
             ]) {
                 await search(q);
                 assert.equal(await p.locator('#place').innerText(), label);
@@ -671,7 +617,7 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
                     assert.ok(await p.locator('.safety').isVisible());
                     assert.match(
                         await p.locator('#note').innerText(),
-                        /RMLD’s 9 AM bulletin gave no date/
+                        /RMLD gave no repair date for Wells Road/
                     );
                 }
                 if (q === 'Westward Circle') {
@@ -708,10 +654,10 @@ assert.deepEqual(fs.readFileSync('index.html'), fs.readFileSync('publish/index.h
             assert.equal(await p.locator('#date a').getAttribute('href'), '#planned');
             await p.goto(app + '#planned');
             await p.locator('.route-key').waitFor({ state: 'visible' });
-            assert.equal(await p.locator('.pin').count(), 8);
+            assert.equal(await p.locator('.pin').count(), 1);
             await p.reload();
             await p.locator('.route-key').waitFor({ state: 'visible' });
-            assert.equal(await p.locator('.pin').count(), 8);
+            assert.equal(await p.locator('.pin').count(), 1);
             await p.close();
         }
         assert.deepEqual(errors, []);

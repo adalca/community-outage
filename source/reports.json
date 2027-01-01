@@ -1,63 +1,23 @@
 {
-  "snapshot": "2027-01-01T10:27:00-05:00",
-  "latestReport": "2027-01-01T10:27:00-05:00",
+  "snapshot": "2027-01-01T18:12:00-05:00",
+  "latestReport": "2027-01-01T17:08:00-05:00",
   "dated": true,
   "plannedOutage": {
     "town": 246,
-    "start": "2027-01-01T08:00:00-05:00",
-    "window": "Jan 1, 8 AM–noon EST",
-    "progress": "At 9 AM, RMLD reported tree removal and repairs in progress at Summer and Walnut.",
-    "comment": "At 9:44 AM, a commenter said the scheduled shutoff was missing from RMLD’s map. This does not establish which homes lost power.",
-    "reason": "RMLD scheduled a power shutoff for tree removal, cable repairs and transformer replacement on Summer Avenue.",
-    "sideStreets": "RMLD included all side streets off Summer, Walnut and Hopkins.",
-    "unmapped": "Summer Drive",
-    "recap": {
-      "url": "https://www.readingrecap.com/2027/01/01/summer-ave-and-main-planned-outage-1-1-27/",
-      "sideRoads": [
-        "BUCKINGHAM DRIVE",
-        "ORCHARD PARK DRIVE",
-        "ROBIN ROAD",
-        "RACHEL ROAD",
-        "CHERRY LANE DRIVE",
-        "KNOLLWOOD ROAD",
-        "CALIFORNIA ROAD",
-        "VIRGINIA ROAD",
-        "INDIANA AVENUE",
-        "PENNSYLVANIA AVENUE",
-        "HOLLY ROAD",
-        "RED GATE LANE",
-        "STRAWBERRY HILL LANE",
-        "ASH HILL ROAD",
-        "CURTIS STREET",
-        "OLD FARM ROAD",
-        "HAYSTACK ROAD",
-        "MILEPOST ROAD",
-        "FAIRMOUNT ROAD",
-        "KENNETH ROAD",
-        "NORTH STREET",
-        "BEAR HILL ROAD",
-        "GAZEBO CIRCLE",
-        "BROOK STREET",
-        "REDFIELD ROAD",
-        "SUMMIT DRIVE"
-      ]
-    },
+    "start": "2027-01-01T18:00:00-05:00",
+    "end": "2027-01-01T20:30:00-05:00",
+    "window": "Jan 1, approx. 6–8:30 PM EST",
+    "reason": "A large tree is on the primary lines. RMLD plans to cut power for about 2½ hours once crews and the crane are ready.",
+    "sideStreets": "RMLD included connecting side streets but didn’t name them. The map shows possible connections.",
+    "sideStreetSources": ["MAIN STREET"],
     "limits": {
-      "SUMMER AVENUE": { "from": "OAK STREET", "to": "BROOK STREET", "axis": 0 },
-      "ASH STREET": { "from": "SHACKFORD ROAD", "axis": 1 },
-      "MAIN STREET": { "from": "KNOLLWOOD ROAD", "axis": 1 },
-      "WALNUT STREET": { "streets": ["WALNUT STREET"], "approximate": true },
-      "READING WOODS": {
-        "streets": ["JACOB WAY", "ABIGAIL WAY", "AUGUSTUS COURT"],
-        "approximate": true
+      "MAIN STREET": {
+        "from": "FRANKLIN STREET",
+        "to": "FOREST STREET",
+        "axis": 1
       }
-    }
-  },
-  "townRecovery": {
-    "town": 246,
-    "url": "https://readingma.gov/m/newsflash/home/detail/951",
-    "label": "Reading storm recovery update · Dec 31, 9 PM",
-    "note": "The town also announced the planned shutoff. Residents without power who need shelter or assistance can contact Reading Police’s non-emergency line."
+    },
+    "headline": "Reading · Main St planned outage"
   },
   "crewPlan": {
     "date": "2026-12-31",
@@ -75,7 +35,12 @@
         "keys": ["SHAWSHEEN AVENUE"],
         "status": "complete"
       },
-      { "town": 342, "label": "Wilton Drive", "keys": ["WILTON DRIVE"], "status": "progress" },
+      {
+        "town": 342,
+        "label": "Wilton Drive",
+        "keys": ["WILTON DRIVE"],
+        "status": "progress"
+      },
       {
         "town": 213,
         "label": "Comeau Road & Lakeside Boulevard",
@@ -101,22 +66,42 @@
         "keys": ["WESTWARD CIRCLE"],
         "status": "progress"
       },
-      { "town": 164, "label": "North Main Street", "keys": ["MAIN STREET"], "status": "restored" },
+      {
+        "town": 164,
+        "label": "North Main Street",
+        "keys": ["MAIN STREET"],
+        "status": "restored"
+      },
       {
         "town": 164,
         "label": "Highland Avenue",
         "keys": ["HIGHLAND AVENUE"],
         "status": "restored"
       },
-      { "town": 164, "label": "Apple Hill area", "keys": ["APPLE HILL LANE"], "status": "enroute" },
+      {
+        "town": 164,
+        "label": "Apple Hill area",
+        "keys": ["APPLE HILL LANE"],
+        "status": "enroute"
+      },
       {
         "town": 164,
         "label": "Daventry Court & Durham Drive",
         "keys": ["DURHAM DRIVE|DAVENTRY COURT"],
         "status": "restored"
       },
-      { "town": 164, "label": "Merrow Road", "keys": ["MERROW ROAD"], "status": "restored" },
-      { "town": 246, "label": "Eastway", "keys": ["EASTWAY"], "status": "restored" },
+      {
+        "town": 164,
+        "label": "Merrow Road",
+        "keys": ["MERROW ROAD"],
+        "status": "restored"
+      },
+      {
+        "town": 246,
+        "label": "Eastway",
+        "keys": ["EASTWAY"],
+        "status": "restored"
+      },
       {
         "town": 246,
         "label": "Haverhill Street",
@@ -129,7 +114,12 @@
         "keys": ["COVEY HILL ROAD", "APPLE GATE LANE", "DEBORAH DRIVE"],
         "status": "restored"
       },
-      { "town": 246, "label": "Willow Street", "keys": ["WILLOW STREET"], "status": "progress" }
+      {
+        "town": 246,
+        "label": "Willow Street",
+        "keys": ["WILLOW STREET"],
+        "status": "progress"
+      }
     ],
     "time": "4 PM EST",
     "unlisted": "RMLD did not name this location. The utility expected to address unlisted areas within 24–72 hours of the Dec 31 update, without guaranteeing when power would return.",
@@ -137,20 +127,17 @@
   },
   "townNotes": {
     "164": {
-      "community": "At 10:27 AM, a resident reported 100+ hours without power on Olde Towne Road and a pole delivered. At 10:07 AM, another reported poles set on Huntingdon. Neither reported power back.",
-      "note": "A resident suggested “Old Tower Rd” means Olde Towne Road. That match and “Cider” remain tentative. The earlier work plan listed individual service work for Jan 3, subject to change.",
-      "source": "RMLD’s tentative Lynnfield work plan · Dec 31",
-      "url": "https://www.lynnfieldma.gov/DocumentCenter/View/3624/Lynnfield-Restoration-Timeline-12-31-26"
+      "note": "Verizon set poles on Tappan, Olde Towne, Hutchins and Pine. RMLD gave no completion times. “Cider” is mapped approximately to Cider Mill Road.",
+      "source": "RMLD · Jan 1, 5 PM EST"
     },
     "213": {
-      "note": "A resident reported power back on Westward Circle at 7:59 PM on Dec 31. RMLD said some customers still needed power the next morning. Westchester Drive remains unconfirmed.",
-      "source": "Community report · Dec 31 + RMLD · Jan 1"
+      "note": "The 5 PM update confirms the remaining Westward Circle customers were reconnected. Westchester Drive was not named.",
+      "source": "RMLD · Jan 1, 5 PM EST"
     },
     "246": {
-      "community": "At 9:57 AM, a Wells Road resident reported 90+ hours without power and a partially broken wire. The outage predates the planned shutoff.",
-      "note": "A resident reported power back on Haverhill Street at 6:34 PM on Dec 31. The earlier restoration notice for Apple Gate, Covey Hill and Deborah did not mention Marla Lane.",
-      "source": "RMLD bulletin · Dec 31, 4 PM + community comment",
-      "url": "https://www.rmld.com/AlertCenter.aspx?AID=Outage-Alert-Restoration-Efforts-Continu-10"
+      "community": "A Pine Ridge Road resident still reported no power at 5:08 PM. Wells Road had a separate report of wire damage at 9:57 AM.",
+      "note": "The evening Main Street shutoff is separate from this morning’s work at Summer and Walnut.",
+      "source": "RMLD · Jan 1, 2:39 PM and 5 PM EST + evening alert"
     },
     "342": {
       "note": "RMLD did not list Wilmington in its Jan 1 focus areas. A resident reported power back on Wilton Drive at 4:44 PM on Dec 31. Individual service may vary.",
@@ -158,62 +145,54 @@
     }
   },
   "restoration": {
-    "time": "Jan 1, 9 AM EST",
+    "time": "Jan 1, 5 PM EST",
     "notice": "RMLD may change focus areas as crews assess damage. Restoration times are estimates.",
     "service": "RMLD staff are taking calls Jan 1. They review messages and reports but cannot return non-emergency calls. The lobby is closed Jan 1–3.",
     "areas": [
-      { "town": 213, "keys": ["NAVILLUS ROAD"], "text": "Navillus Road restored." },
       {
         "town": 213,
-        "keys": ["WESTWARD CIRCLE"],
-        "text": "Westward Circle partially restored. Repairs remain for some customers."
+        "keys": ["LEE ROAD|OAKDALE ROAD", "NAVILLUS ROAD", "WESTWARD CIRCLE"],
+        "text": "Power restored in Oakdale, on Navillus Road and for the remaining Westward Circle customers."
       },
       {
         "town": 213,
-        "keys": ["ELM STREET", "LEE ROAD|OAKDALE ROAD"],
-        "text": "Upper Elm Street and Oakdale are on the work list."
-      },
-      { "town": 164, "keys": ["TAPPAN WAY"], "text": "Tappan repairs planned." },
-      {
-        "town": 164,
-        "keys": ["APPLE HILL LANE", "ORCHARD LANE", "BALDWIN LANE", "CIDER MILL ROAD"],
-        "text": "Apple Hill, Orchard, Baldwin and Cider await a Verizon pole on Jan 1 or 2."
+        "keys": ["ELM STREET"],
+        "text": "Upper Elm Street repairs are complete."
       },
       {
         "town": 164,
-        "keys": ["HUNTINGDON ROAD|GREY LANE"],
-        "text": "Huntingdon work depends on Verizon’s pole schedule for Jan 1–2."
+        "keys": ["APPLE HILL LANE", "BALDWIN LANE", "ORCHARD LANE", "CIDER MILL ROAD"],
+        "text": "Apple Hill, Orchard, Baldwin and Cider are restored."
       },
       {
         "town": 164,
-        "keys": ["OLD TOWNE ROAD", "HUTCHINS CIRCLE", "PINE STREET"],
-        "text": "Other focus areas include “Old Tower Rd,” Hutchins Circle and Pine Street."
-      },
-      { "town": 246, "keys": ["BRENTWOOD DRIVE"], "text": "Brentwood Drive restored." },
-      {
-        "town": 246,
-        "keys": ["SUMMER AVENUE|WALNUT STREET"],
-        "text": "Crews are removing a tree and making repairs at Summer and Walnut."
+        "keys": ["HUNTINGDON ROAD|GREY LANE", "PINE STREET"],
+        "text": "Crews are working on Huntingdon and Pine Street."
       },
       {
-        "town": 246,
-        "keys": ["FOREST GLEN ROAD|PEARL STREET"],
-        "text": "Tree on wires at Forest Glen Road and Pearl Street."
+        "town": 164,
+        "keys": ["TAPPAN WAY", "OLD TOWNE ROAD", "HUTCHINS CIRCLE"],
+        "text": "A crew is assigned to Tappan. The Pine Street crew is due on Olde Towne Road next, and the Tappan crew on Hutchins Circle."
       },
       {
         "town": 246,
-        "keys": ["PINE RIDGE ROAD"],
-        "text": "Verizon plans to set a pole on Pine Ridge Road on Jan 1."
+        "keys": ["TAMARACK ROAD", "RICHARDS ROAD", "TIMBERNECK DRIVE"],
+        "text": "RMLD reported no outage on Tamarack, Richards or Timberneck."
       },
       {
         "town": 246,
         "keys": [
-          "TAMARACK ROAD",
-          "RICHARDS ROAD",
-          "TIMBERNECK DRIVE",
-          "ORANGE STREET|BELMONT STREET"
+          "SUMMER AVENUE|WALNUT STREET",
+          "FOREST GLEN ROAD|PEARL STREET",
+          "ORANGE STREET|BELMONT STREET",
+          "BRENTWOOD DRIVE"
         ],
-        "text": "Tamarack, Richards, Timberneck and Belmont at Orange are also on the work list."
+        "text": "RMLD reported power back at 2:39 PM for the earlier Pearl, Forest Glen and Main outage. The 5 PM update also lists Summer at Walnut, Belmont at Orange and Brentwood Drive as restored."
+      },
+      {
+        "town": 246,
+        "keys": ["PINE RIDGE ROAD"],
+        "text": "Pine Ridge Road has a new pole and line crews on site."
       }
     ]
   },
@@ -242,7 +221,8 @@
           "SCHOOL HILL LANE",
           "SHERMAN ROAD",
           "TAYLOR ROAD"
-        ]
+        ],
+        "superseded": true
       },
       {
         "town": 246,
@@ -251,7 +231,8 @@
         "key": "PINE RIDGE ROAD",
         "area": "Pine Ridge Rd & Oak Ridge Rd",
         "since": "Dec 28, 8:05 PM",
-        "near": ["OAK RIDGE ROAD", "GLEASON ROAD", "MAPLE RIDGE ROAD", "SYLVAN ROAD"]
+        "near": ["OAK RIDGE ROAD", "GLEASON ROAD", "MAPLE RIDGE ROAD", "SYLVAN ROAD"],
+        "superseded": true
       },
       {
         "town": 164,
@@ -269,7 +250,8 @@
         "key": "ELM STREET|DUANE DRIVE",
         "area": "Elm St & Duane Dr",
         "since": "Dec 31, 7:27 AM",
-        "near": ["WILLOW STREET"]
+        "near": ["WILLOW STREET"],
+        "superseded": true
       },
       {
         "town": 213,
@@ -288,7 +270,8 @@
         "key": "PINE STREET",
         "area": "Pine St & Edward Ave South",
         "since": "Dec 30, 5:45 PM",
-        "near": ["EDWARD AVENUE SOUTH", "FREEMAN STREET"]
+        "near": ["EDWARD AVENUE SOUTH", "FREEMAN STREET"],
+        "superseded": true
       },
       {
         "town": 164,
@@ -297,7 +280,8 @@
         "key": "HUNTINGDON ROAD|GREY LANE",
         "area": "Huntingdon Rd & Daventry Ct",
         "since": "Dec 31, 5:32 AM",
-        "near": ["DAVENTRY COURT"]
+        "near": ["DAVENTRY COURT"],
+        "superseded": true
       },
       {
         "town": 164,
@@ -306,7 +290,8 @@
         "key": "HUTCHINS CIRCLE",
         "area": "Hutchins Cir near Main St",
         "since": "Dec 29, 8:55 PM",
-        "near": []
+        "near": [],
+        "superseded": true
       },
       {
         "town": 164,
@@ -315,7 +300,8 @@
         "key": "OLD TOWNE ROAD",
         "area": "Old Towne Rd & New Meadow Rd",
         "since": "Dec 29, 10:12 PM",
-        "near": ["NEW MEADOW ROAD"]
+        "near": ["NEW MEADOW ROAD"],
+        "superseded": true
       },
       {
         "town": 246,
@@ -324,7 +310,8 @@
         "key": "ORANGE STREET|BELMONT STREET",
         "area": "Orange St & Belmont St",
         "since": "Dec 30, 5:17 PM",
-        "near": ["WINTER STREET"]
+        "near": ["WINTER STREET"],
+        "superseded": true
       },
       {
         "town": 246,
@@ -342,7 +329,8 @@
         "key": "LINNEA LANE",
         "area": "Linnea Ln near Forest Glen Rd",
         "since": "Jan 1, 7:43 AM",
-        "near": ["FOREST GLEN ROAD"]
+        "near": ["FOREST GLEN ROAD"],
+        "superseded": true
       },
       {
         "town": 164,
@@ -351,7 +339,8 @@
         "key": "APPLE HILL LANE",
         "area": "Apple Hill Ln near Russet Ln",
         "since": "Dec 31, 9:58 PM",
-        "near": ["RUSSET LANE"]
+        "near": ["RUSSET LANE"],
+        "superseded": true
       },
       {
         "town": 246,
@@ -369,7 +358,8 @@
         "key": "ORCHARD LANE",
         "area": "Orchard Ln near Baldwin Ln",
         "since": "Dec 31, 9:57 PM",
-        "near": ["BALDWIN LANE"]
+        "near": ["BALDWIN LANE"],
+        "superseded": true
       },
       {
         "town": 213,
@@ -406,9 +396,9 @@
       164,
       "OLD TOWNE ROAD",
       "Olde Towne Road",
-      "wire",
-      "At 10:27 AM a resident reported 100+ hours without power and said Verizon had delivered a pole. Installation was unconfirmed. The resident suggested RMLD’s “Old Tower Rd” meant Olde Towne Road. That match is tentative. Wires were reported in the street on Dec 30.",
-      "Community comment · Jan 1, 10:27 AM EST + RMLD · Jan 1, 9 AM EST"
+      "queued",
+      "Verizon set the pole on Olde Towne Road. RMLD plans to send the Pine Street crew here next. A resident reported 100+ hours without power at 10:27 AM. The update did not confirm clearance of previously reported wires.",
+      "RMLD · Jan 1, 5 PM EST + earlier comments"
     ],
     [
       164,
@@ -432,10 +422,9 @@
       164,
       "TAPPAN WAY",
       "Tappan Way",
-      "planned",
-      "RMLD listed Tappan for repairs on Jan 1. The earlier plan covered overhead work and said underground repairs depended on testing.",
-      "RMLD · Jan 1, 9 AM EST + Lynnfield work plan",
-      "https://www.lynnfieldma.gov/DocumentCenter/View/3624/Lynnfield-Restoration-Timeline-12-31-26"
+      "assigned",
+      "Verizon set the pole and RMLD assigned a line crew to Tappan. No restoration time was given.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       164,
@@ -473,16 +462,16 @@
       213,
       "ELM STREET",
       "Upper Elm Street",
-      "planned",
-      "RMLD plans repairs on upper Elm Street. The pin is approximate because RMLD did not give cross streets. A resident reported tree removal on Dec 31 at 6:17 PM.",
-      "RMLD · Jan 1, 9 AM EST + earlier comment"
+      "complete",
+      "RMLD marked upper Elm Street repairs complete. It did not specify the exact blocks or confirm service at every address.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       213,
       "SULLIVAN ROAD",
       "Sullivan Road",
       "ask",
-      "Residents asked about Sullivan and Navillus roads. RMLD reported Navillus restored at 9 AM on Jan 1. It did not specify Sullivan Road.",
+      "Residents asked about Sullivan and Navillus roads. RMLD confirmed Navillus restored but did not specify Sullivan Road.",
       "Comments · Dec 30, 5:28 PM and Dec 31, 9:10 AM ET"
     ],
     [
@@ -532,9 +521,9 @@
       246,
       "TAMARACK ROAD",
       "Tamarack Road",
-      "focus",
-      "RMLD named Tamarack, Richards and Timberneck as a focus area for Jan 1. It gave no restoration time. A resident had asked about Tamarack on Dec 30.",
-      "RMLD · Jan 1, 9 AM EST + earlier comment"
+      "unaffected",
+      "RMLD reported that Verizon set the pole and there was no outage on Tamarack, Richards or Timberneck.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       342,
@@ -583,7 +572,7 @@
       "DURHAM DRIVE|DAVENTRY COURT",
       "Daventry Ct & Durham Dr",
       "restored",
-      "RMLD reported power back at Daventry and Durham. A separate outage remained near Huntingdon Road and Daventry Court on Jan 1.",
+      "RMLD reported power back at Daventry and Durham. Crews were working nearby on Huntingdon at 5 PM on Jan 1.",
       "RMLD · Dec 31, 4 PM ET",
       "https://www.rmld.com/AlertCenter.aspx?AID=Outage-Alert-Restoration-Efforts-Continu-10"
     ],
@@ -591,16 +580,16 @@
       164,
       "APPLE HILL LANE",
       "Apple Hill area",
-      "active",
-      "RMLD expects to finish restoration around Apple Hill after Verizon sets a pole on Jan 1 or 2. Timing may change.",
-      "RMLD · Jan 1, 9 AM EST"
+      "restored",
+      "RMLD reported power restored in the Apple Hill, Orchard, Baldwin and Cider area.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       164,
       "RUSSET LANE",
       "Russet Lane",
       "reconnect",
-      "One comment listed two homes awaiting reconnection after repeated calls over more than a day. The report also covered Chatham, Keniston and Baldwin. The nearby outage does not confirm individual service.",
+      "A resident requested reconnection on Russet Lane. RMLD reported nearby Apple Hill restored at 5 PM on Jan 1. Individual service on Russet remains unconfirmed.",
       "Comment · Dec 30, 7:02 PM"
     ],
     [
@@ -623,9 +612,9 @@
       164,
       "BALDWIN LANE",
       "Baldwin Lane",
-      "reconnect",
-      "RMLD expects to finish area repairs after Verizon sets a pole on Jan 1 or 2. The larger Baldwin and Orchard case closed on Dec 31, but a smaller outage remained. The individual reconnection request is still unconfirmed.",
-      "RMLD · Jan 1, 9 AM EST + earlier comment"
+      "restored",
+      "RMLD reported the Baldwin area restored. The earlier individual reconnection request remains unconfirmed.",
+      "RMLD · Jan 1, 5 PM EST + earlier comment"
     ],
     [
       164,
@@ -639,16 +628,16 @@
       213,
       "WESTWARD CIRCLE",
       "Westward Circle",
-      "remaining",
-      "RMLD plans to finish repairs and restore power to the remaining customers on Westward Circle. A resident reported power back at 7:59 PM on Dec 31, but some customers were still out at 9 AM.",
-      "RMLD · Jan 1, 9 AM EST + resident report"
+      "restored",
+      "RMLD marked repairs and power restoration for the remaining customers complete. A resident had reported power back at 7:59 PM on Dec 31, before the remaining work was finished.",
+      "RMLD · Jan 1, 5 PM EST + earlier comment"
     ],
     [
       213,
       "WESTCHESTER DRIVE",
       "Westchester Drive",
       "unknown",
-      "A Dec 30 comment reported an outage here. The Jan 1 update named Westward Circle only. No outage area covered Westchester Drive at 8:32 AM, which cannot confirm service.",
+      "A Dec 30 comment reported an outage here. No mapped outage covered Westchester at 8:32 AM on Jan 1. The 5 PM announcement confirmed Westward Circle only.",
       "Reading Recap + Dec 30 comment",
       "https://www.readingrecap.com/outages/"
     ],
@@ -698,25 +687,25 @@
       213,
       "ELM STREET|DUANE DRIVE",
       "Elm St & Duane Dr",
-      "active",
-      "RMLD listed upper Elm Street for repairs at 9 AM on Jan 1 without specifying which blocks. The earlier mapped outage near Duane Drive also reached toward Willow Street in North Reading.",
-      "Comment · Dec 30, 5:59 PM"
+      "unknown",
+      "RMLD marked upper Elm Street repairs complete at 5 PM. It did not specify whether this includes Duane Drive or the whole area on the earlier map.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       213,
       "LEE ROAD|OAKDALE ROAD",
       "Oakdale Road area near Lee Rd",
-      "active",
-      "Oakdale remains a Jan 1 focus area. RMLD gave no restoration time. The Lee Road pin represents part of the wider Oakdale and Meade area.",
-      "RMLD · Jan 1, 9 AM EST"
+      "restored",
+      "RMLD reported the Oakdale area restored. The pin near Lee Road represents the neighborhood.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
       "ORANGE STREET|BELMONT STREET",
       "Orange St & Belmont St",
-      "active",
-      "RMLD listed Belmont at Orange for work on Jan 1. No restoration time was given. Residents asked about these streets on Dec 30.",
-      "RMLD · Jan 1, 9 AM EST + earlier comments"
+      "restored",
+      "RMLD reported Belmont at Orange restored.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
@@ -749,9 +738,9 @@
       246,
       "SUMMER AVENUE|WALNUT STREET",
       "Summer Ave & Walnut St",
-      "progress",
-      "RMLD reported tree removal and repairs in progress at Summer and Walnut at 9 AM. The scheduled shutoff window runs until noon. Power restoration was not guaranteed by noon.",
-      "RMLD · Jan 1, 9 AM EST"
+      "restored",
+      "RMLD reported Summer at Walnut restored after the morning tree and repair work. The evening Main Street notice covers a different area.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
@@ -875,17 +864,17 @@
       246,
       "PINE RIDGE ROAD",
       "Pine Ridge Road",
-      "active",
-      "Verizon is scheduled to set a pole on Pine Ridge Road on Jan 1. The pole work has no confirmed finish time. A resident asked about this area on Dec 31 at 9:22 AM.",
-      "RMLD · Jan 1, 9 AM EST + earlier comment"
+      "progress",
+      "Verizon set the pole this afternoon. RMLD reported line crews on site at 5 PM. At 5:08 PM a resident said they were still waiting for power. Restoration is unconfirmed.",
+      "RMLD · Jan 1, 5 PM EST + unverified comment · 5:08 PM EST"
     ],
     [
       213,
       "NAVILLUS ROAD",
       "Navillus Road",
       "restored",
-      "RMLD reported power restored on Navillus Road. The 8:34 AM map still showed 27 customers out in the wider Navillus and Bradley area. RMLD did not confirm service on neighboring streets.",
-      "RMLD · Jan 1, 9 AM EST"
+      "RMLD again listed Navillus Road as restored. The update did not specify Sullivan Road.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
@@ -901,7 +890,7 @@
       "WELLS ROAD",
       "Wells Road",
       "wire",
-      "At 9:57 AM a resident reported 90+ hours without power and a partially broken wire. This outage predates the planned shutoff. The resident expected repairs Jan 2. RMLD’s 9 AM bulletin gave no date for Wells Road.",
+      "A resident reported a partially broken wire and 90+ hours without power at 9:57 AM. The resident expected repairs Jan 2. RMLD gave no repair date for Wells Road in the 5 PM update.",
       "Community comments · Jan 1, 9:57 AM EST and Dec 31, 10:46 AM EST"
     ],
     [
@@ -926,9 +915,9 @@
       164,
       "HUNTINGDON ROAD|GREY LANE",
       "Huntingdon Rd & Grey Ln",
-      "active",
-      "At 10:07 AM a commenter reported that Verizon had set the poles on Huntingdon. Power restoration remains unconfirmed. RMLD’s earlier estimate for repairs was Jan 1 or 2, depending on pole installation.",
-      "Community comment · Jan 1, 10:07 AM EST + RMLD · Jan 1, 9 AM EST"
+      "progress",
+      "RMLD reported line crews on scene and work in progress on Huntingdon. No restoration time was given.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       213,
@@ -937,70 +926,6 @@
       "blocked",
       "A commenter reported the road blocked and asked when it would be cleared. North Reading is inferred from the road name. The comment did not report a power outage.",
       "Community comment · Dec 31, 7:15 PM ET · Town inferred"
-    ],
-    [
-      246,
-      "SUMMER AVENUE",
-      "Summer Ave · Oak to Brook",
-      "scheduled",
-      "The notice calls this stretch Summer Street. Its heading and the road map identify Summer Avenue between Oak Street and Brook Street.",
-      "RMLD · Jan 1, 8 AM–noon EST"
-    ],
-    [
-      246,
-      "ASH STREET",
-      "Ash St · Shackford to Wakefield line",
-      "scheduled",
-      "The planned shutoff covers Ash Street from Shackford Road to the Wakefield town line.",
-      "RMLD · Jan 1, 8 AM–noon EST"
-    ],
-    [
-      246,
-      "CROSS STREET",
-      "Cross Street",
-      "scheduled",
-      "RMLD included Cross Street in the planned outage in south Reading.",
-      "RMLD · Jan 1, 8 AM–noon EST"
-    ],
-    [
-      246,
-      "MAIN STREET",
-      "Main St · Knollwood to Stoneham line",
-      "scheduled",
-      "The planned shutoff covers Main Street from Knollwood Road to the Stoneham town line.",
-      "RMLD · Jan 1, 8 AM–noon EST"
-    ],
-    [
-      246,
-      "WALNUT STREET",
-      "Walnut St · Main to Gleason",
-      "scheduled",
-      "RMLD described the limits as Main to Gleason. Reading Recap shows Walnut running from Summer Avenue toward South Street. The exact limits remain unclear.",
-      "RMLD · Jan 1, 8 AM–noon EST"
-    ],
-    [
-      246,
-      "SOUTH STREET",
-      "South Street",
-      "scheduled",
-      "RMLD included South Street in the planned outage in south Reading.",
-      "RMLD · Jan 1, 8 AM–noon EST"
-    ],
-    [
-      246,
-      "HOPKINS STREET",
-      "Hopkins Street",
-      "scheduled",
-      "RMLD included Hopkins Street and its side streets in the planned outage.",
-      "RMLD · Jan 1, 8 AM–noon EST"
-    ],
-    [
-      246,
-      "READING WOODS",
-      "Reading Woods",
-      "scheduled",
-      "RMLD named the neighborhood. The loops on Reading Recap’s map match Jacob Way, Abigail Way and Augustus Court. Individual buildings were not specified.",
-      "RMLD · Jan 1, 8 AM–noon EST"
     ],
     [
       164,
@@ -1015,26 +940,24 @@
       164,
       "PINE STREET",
       "Pine Street",
-      "active",
-      "RMLD listed Pine Street for work on Jan 1. The earlier Lynnfield plan allowed for Jan 2 depending on Verizon’s pole work.",
-      "RMLD · Jan 1, 9 AM EST + Lynnfield work plan",
-      "https://www.lynnfieldma.gov/DocumentCenter/View/3624/Lynnfield-Restoration-Timeline-12-31-26"
+      "progress",
+      "Verizon replaced the pole. RMLD reported line crews on Pine Street. The crew is due on Olde Towne Road afterward.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       164,
       "HUTCHINS CIRCLE",
       "Hutchins Circle",
-      "active",
-      "RMLD listed Hutchins Circle for work on Jan 1. The earlier Lynnfield plan allowed for Jan 2 depending on Verizon’s pole work.",
-      "RMLD · Jan 1, 9 AM EST + Lynnfield work plan",
-      "https://www.lynnfieldma.gov/DocumentCenter/View/3624/Lynnfield-Restoration-Timeline-12-31-26"
+      "queued",
+      "Verizon set the poles on Hutchins Circle. RMLD plans to send the Tappan crew here after that work is complete.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
       "LINNEA LANE",
       "Linnea Lane",
-      "active",
-      "This case began before the 8 AM planned shutoff in south Reading. RMLD gave no restoration time.",
+      "unknown",
+      "The earlier outage near Linnea Lane began at 7:43 AM. RMLD later confirmed restoration at Forest Glen and Pearl, without specifically naming Linnea Lane.",
       "RMLD outage map · Jan 1, 8:34 AM",
       "https://rmldoutages.com/outages"
     ],
@@ -1051,9 +974,9 @@
       164,
       "ORCHARD LANE",
       "Orchard Lane",
-      "active",
-      "RMLD expects remaining repairs after Verizon sets a pole on Jan 1 or 2. The larger Baldwin and Orchard outage for 62 customers ended on Dec 31.",
-      "RMLD · Jan 1, 9 AM EST"
+      "restored",
+      "RMLD reported the Orchard area restored, including the area near Baldwin Lane.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       213,
@@ -1096,9 +1019,8 @@
       "BRENTWOOD DRIVE",
       "Brentwood Drive",
       "restored",
-      "RMLD confirmed Brentwood Drive restored. The earlier map showed case #12675 closed at 5:50 AM for seven customers near Main Street.",
-      "RMLD · Jan 1, 9 AM EST + case history",
-      "https://rmldoutages.com/outages"
+      "RMLD confirmed Brentwood Drive restored at 5 PM. The separate evening Main Street notice could affect nearby side streets.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
@@ -1131,40 +1053,191 @@
       246,
       "TIMBERNECK DRIVE",
       "Timberneck Drive",
-      "focus",
-      "RMLD listed Timberneck, Richards and Tamarack for Jan 1. An earlier outage near Richards Road ended Dec 31 for 65 customers. The new notice did not specify who still lacks power.",
-      "RMLD · Jan 1, 9 AM EST + earlier case history",
-      "https://www.readingrecap.com/outages/"
+      "unaffected",
+      "RMLD reported no outage after Verizon set the pole. An earlier case near Richards Road closed on Dec 31.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       164,
       "CIDER MILL ROAD",
       "Cider Mill Road",
-      "planned",
-      "RMLD lists “Cider,” tentatively mapped to Cider Mill Road. Remaining repairs depend on Verizon setting a pole on Jan 1 or 2.",
-      "RMLD · Jan 1, 9 AM EST"
+      "restored",
+      "RMLD reported the Cider area restored with Apple Hill, Orchard and Baldwin. The match to Cider Mill Road is approximate.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
       "RICHARDS ROAD",
       "Richards Road",
-      "focus",
-      "RMLD listed Richards, Tamarack and Timberneck as a focus area for Jan 1. It gave no restoration time.",
-      "RMLD · Jan 1, 9 AM EST"
+      "unaffected",
+      "RMLD reported no outage on Richards, Tamarack or Timberneck after Verizon set the pole.",
+      "RMLD · Jan 1, 5 PM EST"
     ],
     [
       246,
       "FOREST GLEN ROAD|PEARL STREET",
       "Forest Glen Rd & Pearl St",
-      "wire",
-      "RMLD reported a tree on wires at Forest Glen Road and Pearl Street. The update did not confirm clearance or give a restoration time.",
-      "RMLD · Jan 1, 9 AM EST"
+      "restored",
+      "RMLD reported work complete and power restored at 2:39 PM for affected customers on Pearl Street, Forest Glen Road and Main Street. The outage was estimated to last about two hours. RMLD also listed this intersection as restored at 5 PM after the earlier tree on wires.",
+      "RMLD · Jan 1, 2:39 PM EST and Jan 1, 5 PM EST"
+    ],
+    [
+      246,
+      "MAIN STREET",
+      "Main St · Franklin St to Forest St",
+      "scheduled",
+      "RMLD restored power at 2:39 PM after a separate outage on Pearl, Forest Glen and Main. The evening shutoff between Franklin and Forest is a new plan.",
+      "RMLD · Jan 1, 2:39 PM EST + evening alert"
     ]
   ],
   "pastWireReports": [
     {
       "town": 213,
       "key": "COMEAU ROAD"
+    },
+    {
+      "town": 164,
+      "key": "OLD TOWNE ROAD"
+    },
+    {
+      "town": 246,
+      "key": "FOREST GLEN ROAD|PEARL STREET"
     }
-  ]
+  ],
+  "earlierPlannedOutage": {
+    "town": 246,
+    "start": "2027-01-01T08:00:00-05:00",
+    "window": "Jan 1, 8 AM–noon EST",
+    "progress": "RMLD reported Summer at Walnut restored at 5 PM.",
+    "comment": "At 9:44 AM, a commenter said the scheduled shutoff was missing from RMLD’s map. This does not establish which homes lost power.",
+    "reason": "RMLD scheduled a power shutoff for tree removal, cable repairs and transformer replacement on Summer Avenue.",
+    "sideStreets": "RMLD included all side streets off Summer, Walnut and Hopkins.",
+    "unmapped": "Summer Drive",
+    "recap": {
+      "url": "https://www.readingrecap.com/2027/01/01/summer-ave-and-main-planned-outage-1-1-27/",
+      "sideRoads": [
+        "BUCKINGHAM DRIVE",
+        "ORCHARD PARK DRIVE",
+        "ROBIN ROAD",
+        "RACHEL ROAD",
+        "CHERRY LANE DRIVE",
+        "KNOLLWOOD ROAD",
+        "CALIFORNIA ROAD",
+        "VIRGINIA ROAD",
+        "INDIANA AVENUE",
+        "PENNSYLVANIA AVENUE",
+        "HOLLY ROAD",
+        "RED GATE LANE",
+        "STRAWBERRY HILL LANE",
+        "ASH HILL ROAD",
+        "CURTIS STREET",
+        "OLD FARM ROAD",
+        "HAYSTACK ROAD",
+        "MILEPOST ROAD",
+        "FAIRMOUNT ROAD",
+        "KENNETH ROAD",
+        "NORTH STREET",
+        "BEAR HILL ROAD",
+        "GAZEBO CIRCLE",
+        "BROOK STREET",
+        "REDFIELD ROAD",
+        "SUMMIT DRIVE"
+      ]
+    },
+    "limits": {
+      "SUMMER AVENUE": {
+        "from": "OAK STREET",
+        "to": "BROOK STREET",
+        "axis": 0
+      },
+      "ASH STREET": {
+        "from": "SHACKFORD ROAD",
+        "axis": 1
+      },
+      "MAIN STREET": {
+        "from": "KNOLLWOOD ROAD",
+        "axis": 1
+      },
+      "WALNUT STREET": {
+        "streets": ["WALNUT STREET"],
+        "approximate": true
+      },
+      "READING WOODS": {
+        "streets": ["JACOB WAY", "ABIGAIL WAY", "AUGUSTUS COURT"],
+        "approximate": true
+      }
+    },
+    "reports": [
+      [
+        246,
+        "SUMMER AVENUE",
+        "Summer Ave · Oak to Brook",
+        "scheduled",
+        "The notice calls this stretch Summer Street. Its heading and the road map identify Summer Avenue between Oak Street and Brook Street.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ],
+      [
+        246,
+        "ASH STREET",
+        "Ash St · Shackford to Wakefield line",
+        "scheduled",
+        "The planned shutoff covers Ash Street from Shackford Road to the Wakefield town line.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ],
+      [
+        246,
+        "CROSS STREET",
+        "Cross Street",
+        "scheduled",
+        "RMLD included Cross Street in the planned outage in south Reading.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ],
+      [
+        246,
+        "MAIN STREET",
+        "Main St · Knollwood to Stoneham line",
+        "scheduled",
+        "The planned shutoff covers Main Street from Knollwood Road to the Stoneham town line.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ],
+      [
+        246,
+        "WALNUT STREET",
+        "Walnut St · Main to Gleason",
+        "scheduled",
+        "RMLD described the limits as Main to Gleason. Reading Recap shows Walnut running from Summer Avenue toward South Street. The exact limits remain unclear.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ],
+      [
+        246,
+        "SOUTH STREET",
+        "South Street",
+        "scheduled",
+        "RMLD included South Street in the planned outage in south Reading.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ],
+      [
+        246,
+        "HOPKINS STREET",
+        "Hopkins Street",
+        "scheduled",
+        "RMLD included Hopkins Street and its side streets in the planned outage.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ],
+      [
+        246,
+        "READING WOODS",
+        "Reading Woods",
+        "scheduled",
+        "RMLD named the neighborhood. The loops on Reading Recap’s map match Jacob Way, Abigail Way and Augustus Court. Individual buildings were not specified.",
+        "RMLD · Jan 1, 8 AM–noon EST"
+      ]
+    ],
+    "townRecovery": {
+      "town": 246,
+      "url": "https://readingma.gov/m/newsflash/home/detail/951",
+      "label": "Reading storm recovery update · Dec 31, 9 PM",
+      "note": "The town also announced the planned shutoff. Residents without power who need shelter or assistance can contact Reading Police’s non-emergency line."
+    }
+  }
 }

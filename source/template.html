@@ -1076,9 +1076,9 @@
         </p>
         <div id="wireNote" hidden>
             <span>
-                <b>Tree on wires at Forest Glen and Pearl.</b>
-                A resident reported a damaged wire on Wells Road. Earlier reports mentioned wires
-                on Olde Towne Road and Comeau Road.
+                <b>A resident reported a damaged wire on Wells Road.</b>
+                Earlier reports mentioned wires on Olde Towne Road, Comeau Road and at
+                Forest Glen Road and Pearl Street.
             </span>
             Stay at least 35 feet away from downed lines and
             <a href="https://www.rmld.com/" target="_blank" rel="noopener">
@@ -1315,7 +1315,10 @@
             focus: ['#96550a', 'RMLD focus area'],
             active: ['#ad3329', 'RMLD area outage'],
             unknown: ['#53697a', 'Power unknown'],
-            scheduled: ['#7440ae', 'Planned · 8 AM–noon'],
+            scheduled: ['#7440ae', 'Planned · ' + B.plannedOutage?.window],
+            assigned: ['#96550a', 'Line crew assigned'],
+            queued: ['#96550a', 'Awaiting crew'],
+            unaffected: ['#10775b', 'No outage · RMLD'],
             planned: ['#96550a', 'Planned repairs'],
             tree: ['#53697a', 'Earlier tree plan'],
             damage: ['#53697a', 'Cable damage reported'],
@@ -1391,30 +1394,7 @@
                 const o = B.plannedOutage;
                 const notice = $('#plannedNotice');
                 notice.hidden = false;
-                notice.textContent =
-                    o.window +
-                    ' · ' +
-                    o.reason +
-                    ' ' +
-                    o.sideStreets +
-                    ' ' +
-                    o.unmapped +
-                    ' is listed but could not be located.';
-                if (o.comment) {
-                    notice.append(' ' + o.comment + ' ');
-                }
-                if (o.recap) {
-                    const a = document.createElement('a');
-                    a.href = o.recap.url;
-                    a.textContent = 'Reading Recap’s approximate map';
-                    notice.append(' ', a, ' labels Summit Drive. The boundaries are unconfirmed. ');
-                }
-                if (B.townRecovery) {
-                    const a = document.createElement('a');
-                    a.href = B.townRecovery.url;
-                    a.textContent = B.townRecovery.label;
-                    notice.append(' ', a);
-                }
+                notice.textContent = [o.headline, o.window, o.reason, o.sideStreets].join(' ');
             }
             $('#timeNote').textContent = B.latestReport
                 ? 'Latest timed comment · ' + formatDate(B.latestReport)
@@ -1457,6 +1437,8 @@
                 [
                     'work',
                     'planned',
+                    'assigned',
+                    'queued',
                     'progress',
                     'evening',
                     'enroute',
@@ -1468,7 +1450,7 @@
                     'remaining',
                 ].includes(r.kind),
             Restoration: r =>
-                ['mixed', 'partial', 'back', 'restored', 'remaining'].includes(r.kind),
+                ['mixed', 'partial', 'back', 'restored', 'unaffected', 'remaining'].includes(r.kind),
             Questions: r => r.kind === 'ask',
             Wires: r => r.kind === 'wire' || wireHistory(r),
             Signals: r => r.kind === 'signal',

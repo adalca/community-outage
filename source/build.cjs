@@ -131,8 +131,32 @@ data.places[164]['THE GRANT'] = data.places[164]['GREY LANE'];
 
 // Planned outage routes
 
-// Keep the original signal locations on Ash and Main. Only the planned
-// shutdown pins and highlights belong on the southern sections of those roads.
+// Trace just the entrance of a possible side street. The alert gives no
+// distance along these streets, so a full highlighted block would be misleading.
+function sideStreetEntry(line, reverse) {
+    const step = reverse ? -2 : 2;
+    let i = reverse ? line.length - 2 : 0;
+    const entry = line.slice(i, i + 2);
+    let remaining = 100;
+
+    for (i += step; i >= 0 && i < line.length && remaining > 0; i += step) {
+        const x = line[i - step];
+        const y = line[i - step + 1];
+        const dx = line[i] - x;
+        const dy = line[i + 1] - y;
+        const length = Math.hypot(dx, dy);
+        if (!length) {
+            continue;
+        }
+        const scale = Math.min(1, remaining / length);
+        entry.push(Math.round(x + scale * dx), Math.round(y + scale * dy));
+        remaining -= length;
+    }
+    return entry;
+}
+
+// The planned pin uses the midpoint of the specified stretch. Other
+// reports on the same road keep their own locations.
 const outage = batch.plannedOutage;
 if (outage) {
     const id = outage.town;
@@ -179,8 +203,7 @@ if (outage) {
             return point[limit.axis];
         }
 
-        // These sections run east along Summer and south along Ash and Main.
-        // MassDOT splits them at the intersections and clips them at town lines.
+        // MassDOT splits roads at intersections and clips them at town lines.
         const from = crossing(limit.from);
         const to = limit.to
             ? crossing(limit.to)
@@ -198,32 +221,38 @@ if (outage) {
         if (!ends.includes(from) || !ends.includes(to)) {
             throw Error('Incomplete planned section on ' + key);
         }
-        row[6] = '';
+        row[6] ||= '';
         row[7] = center(limit.lines);
     }
 
-    // RMLD included side streets without naming them. Surface the notice
-    // when a visitor looks up a connecting road, without creating outage pins.
+    // Only use intersections inside the named stretch. The streets that
+    // define the endpoints are boundaries, not additional affected roads.
     outage.connections = {};
-    for (const street of ['SUMMER AVENUE', 'WALNUT STREET', 'HOPKINS STREET']) {
-        const paths =
-            outage.limits[street]?.lines ||
-            roads.filter(r => r.name === street).map(r => r.line);
+    outage.sideRoutes = [];
+    for (const street of outage.sideStreetSources || []) {
+        const limit = outage.limits[street];
         const points = new Set();
-        for (const path of paths) {
-            for (let i = 0; i < path.length; i += 2) {
-                points.add(String(path.slice(i, i + 2)));
+        for (const line of limit.lines) {
+            for (let i = 0; i < line.length; i += 2) {
+                points.add(String(line.slice(i, i + 2)));
             }
         }
+        for (const boundary of [limit.from, limit.to].filter(Boolean)) {
+            for (const point of vertices(id, boundary)) {
+                points.delete(String(point));
+            }
+        }
+
         for (const { name, line } of roads) {
             if (!name || scheduled.some(row => row[1] === name)) {
                 continue;
             }
-            if (
-                points.has(String(line.slice(0, 2))) ||
-                points.has(String(line.slice(-2)))
-            ) {
-                outage.connections[name] = street;
+            for (const reverse of [false, true]) {
+                const end = reverse ? line.slice(-2) : line.slice(0, 2);
+                if (points.has(String(end))) {
+                    outage.connections[name] = street;
+                    outage.sideRoutes.push(sideStreetEntry(line, reverse));
+                }
             }
         }
     }

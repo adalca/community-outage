@@ -46,10 +46,7 @@ const bulletin =
 
 if (outage) {
     date.dateTime = outage.start;
-    const notice = helper(
-        'a',
-        townName(outage.town) + ' planned outage · ' + outage.window
-    );
+    const notice = helper('a', outage.headline + ' · ' + outage.window.split(', ').at(-1));
     notice.href = '#planned';
     notice.onclick = e => {
         e.preventDefault();
@@ -126,11 +123,7 @@ const categories = {
             '7.7L6 20.2a2 2 0 1 1-2.8-2.8l7.3-7.3A6 6 0 0 1 14 5Z" ' +
             'fill="currentColor"/>',
     ],
-    restored: [
-        'RMLD restored',
-        '#10775b',
-        '<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>',
-    ],
+    restored: ['Power on', '#10775b', '<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
     local: ['Reported back', '#14654f', '<path d="m4 12 5 5L20 6" stroke-width="2.4"/>'],
     wires: [
         'Wires',
@@ -148,6 +141,9 @@ const categories = {
 };
 
 const tags = {
+    assigned: ['repair', 'Line crew assigned'],
+    queued: ['repair', 'Awaiting crew'],
+    unaffected: ['restored', 'No outage · RMLD'],
     remaining: ['repair', 'Partially restored · Repairs remain'],
     focus: ['repair', 'RMLD focus area · Power unknown'],
     active: ['outage', 'RMLD outage · Approximate area'],
@@ -225,6 +221,7 @@ function makePin(r) {
 // Only group like reports within the same town. A wire report always has its own pin.
 function groupPins(rows, z) {
     const groups = [];
+    const distance = geo.clientHeight < 370 ? 48 : 36;
     for (const row of rows) {
         if (!inFrame(row.xy)) {
             continue;
@@ -240,7 +237,8 @@ function groupPins(rows, z) {
                     !wireHistory(first) &&
                     first.town === row.town &&
                     category(first) === category(row) &&
-                    Math.hypot(first.xy[0] - row.xy[0], first.xy[1] - row.xy[1]) * z < 36
+                    Math.hypot(first.xy[0] - row.xy[0], first.xy[1] - row.xy[1]) * z <
+                        distance
             );
         if (nearby) {
             nearby.push(row);
@@ -385,58 +383,20 @@ function recapLink() {
     return link('Reading Recap’s map', outage.recap.url);
 }
 
-function appendPlannedOverview(town, focusOutage) {
-    if (!focusOutage) {
+function appendPlannedOverview(focusOutage) {
+    if (focusOutage) {
+        const guide = helper('div', '', 'route-key');
+        guide.append(helper('span', 'RMLD route'), helper('span', 'Possible side streets'));
+        planBox.append(guide);
+    } else {
         planBox.append(helper('strong', 'Planned outage · ' + outage.window));
-    }
-    if (focusOutage && outage.progress) {
-        planBox.append(helper('p', outage.progress));
-    }
-    if (outage.comment) {
-        planBox.append(helper('small', outage.comment));
-    }
-
-    if (outage.recap) {
-        if (focusOutage) {
-            const guide = helper('div', '', 'route-key');
-            guide.append(
-                helper('span', 'RMLD list'),
-                helper('span', 'Possible side streets')
-            );
-            planBox.append(guide);
-        }
-        const attribution = helper('small', '');
-        attribution.append(
-            recapLink(),
-            ' estimates the shaded area from RMLD’s street list. Nearby homes may ' +
-                'also be affected.'
-        );
-        planBox.append(attribution);
     }
 
     addPlanLine(
-        'Affected areas',
+        'Affected area',
         scheduled.map(r => r.label.replace(' · ', ', ')).join(' · ')
     );
-    planBox.append(
-        helper(
-            'p',
-            outage.sideStreets +
-                ' The notice lists ' +
-                outage.unmapped +
-                ', but its location is unclear. The map labels Summit Drive.'
-        )
-    );
-    planBox.append(
-        helper('small', outage.reason + ' The schedule does not confirm current service.')
-    );
-
-    const recovery = B.townRecovery;
-    if (recovery?.town === +town) {
-        const townNote = helper('p', '');
-        townNote.append(link(recovery.label, recovery.url), ' — ' + recovery.note);
-        planBox.append(townNote);
-    }
+    planBox.append(helper('p', outage.reason), helper('small', outage.sideStreets));
 }
 
 /** Return true when the planned outage is the only relevant notice. */
@@ -445,18 +405,24 @@ function appendPlannedWork(town, row, focusOutage) {
         return false;
     }
     if (!row) {
-        appendPlannedOverview(town, focusOutage);
+        appendPlannedOverview(focusOutage);
         return focusOutage;
     }
 
     if (row.kind === 'scheduled') {
-        if (outage.progress && ['SUMMER AVENUE', 'WALNUT STREET'].includes(row.key)) {
-            planBox.append(helper('p', outage.progress));
-        }
-        planBox.append(helper('p', outage.reason + ' ' + outage.sideStreets));
-        if (roadLimit(row)?.approximate) {
-            planBox.append('Approximate route based on ', recapLink(), '.');
-        }
+        planBox.append(helper('p', outage.reason), helper('small', outage.sideStreets));
+        return true;
+    }
+
+    const earlier = B.earlierPlannedOutage;
+    if (earlier && row.key === 'SUMMER AVENUE|WALNUT STREET') {
+        const history = helper('small', 'Earlier outage · ' + earlier.window + ' · ');
+        history.append(
+            link('Reading Recap’s map', earlier.recap.url),
+            ' · ',
+            link('Town update', earlier.townRecovery.url)
+        );
+        planBox.append(history);
         return true;
     }
 
@@ -486,22 +452,20 @@ function appendPlannedWork(town, row, focusOutage) {
         return true;
     }
 
-    if (outage.connections[row.key]) {
+    // A report at a different intersection on a long side street can be far
+    // outside the planned work. Only flag that junction if it is on the route.
+    const street = row.key.split('|').find(name => {
+        const route = outage.connections[name];
+        return route && (row.key === name || row.key.split('|').includes(route));
+    });
+    if (street) {
         addPlanLine(
             'Possible side street · ' + outage.window,
-            'This street connects to ' +
-                pretty(outage.connections[row.key]) +
+            pretty(street) +
+                ' connects to ' +
+                pretty(outage.connections[street]) +
                 '. ' +
-                outage.sideStreets +
-                ' It did not name this street individually.'
-        );
-        return true;
-    }
-
-    if (row.key === 'SUMMER AVENUE|WALNUT STREET') {
-        addPlanLine(
-            'Planned outage · ' + outage.window,
-            outage.reason + ' ' + outage.sideStreets
+                outage.sideStreets
         );
         return true;
     }
@@ -570,10 +534,12 @@ function showPlan(town, row, focusOutage = false) {
     const service = $('#service');
     service.open = row?.kind === 'reconnect';
     service.hidden =
+        focusOutage ||
         !crewPlan ||
         (!!row &&
             !['restored', 'back', 'partial', 'remaining', 'reconnect'].includes(row.kind));
 
+    const plannedOnly = appendPlannedWork(town, row, focusOutage);
     if (restoration && !row && !focusOutage) {
         appendTownUpdate(town);
     }
@@ -583,7 +549,6 @@ function showPlan(town, row, focusOutage = false) {
     }
 
     // A newer street update supersedes the old plan and its generic time estimate.
-    const plannedOnly = appendPlannedWork(town, row, focusOutage);
     if (crewPlan && !plannedOnly && !(row && focusAt(row))) {
         appendCrewHistory(town, row, nearby);
     }
@@ -633,16 +598,17 @@ function chooseTown(id, focusOutage = false) {
     if (focusOutage) {
         const [w, h] = size();
         const side = innerHeight <= 520 && innerWidth > innerHeight;
-        const { l, r, t, b } = bounds([...plannedRoutes, ...recapRoutes]);
+        const { l, r, t, b } = bounds([...plannedRoutes, ...sideRoutes]);
         const availableW = w - (side ? info.offsetWidth + 24 : 0);
-        const availableH = h - 70 - (side ? 0 : info.offsetHeight + 28);
+        const top = side ? 20 : 70;
+        const availableH = h - top - (side ? 24 : info.offsetHeight + 28);
         const z = Math.max(
-            0.105,
+            0.065,
             Math.min((availableW - 32) / (r - l), (availableH - 24) / (b - t), 0.54)
         );
         camera = {
             x: (l + r) / 2 - (w - availableW) / (2 * z),
-            y: (b + t) / 2 + (h - availableH - 140) / (2 * z),
+            y: (b + t) / 2 + (h - availableH - 2 * top) / (2 * z),
             z,
             planned: true,
         };
@@ -757,7 +723,7 @@ const normalize = s =>
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
 const towns = groupIDs.map(town => ({ town, label: townName(town), isTown: true }));
-if (outage) {
+if (outage?.unmapped) {
     towns.push({
         town: outage.town,
         label: outage.unmapped + ' · ' + townName(outage.town) + ' (unmapped)',

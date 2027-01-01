@@ -81,8 +81,8 @@ const lakes = G.water.map(line => ({ line, ...bounds([line]) }));
 // Keep the listed routes, the secondary source's side streets and the older
 // point reports separate, even when they share the same street name.
 const plannedRoutes = [];
-const recapRoutes = [];
 const plannedEvent = B.plannedOutage;
+const sideRoutes = [...(plannedEvent?.sideRoutes || [])];
 const recapNames = new Set(plannedEvent?.recap?.sideRoads);
 
 function recapMatch(row) {
@@ -111,7 +111,7 @@ if (plannedEvent) {
     }
     for (const s of local) {
         if (recapNames.has(s.key)) {
-            recapRoutes.push(s.line);
+            sideRoutes.push(s.line);
         }
     }
 }
@@ -401,7 +401,7 @@ function mapViewport(w, h) {
     const onMap = s => s.r >= left && s.l <= right && s.b >= top && s.t <= bottom;
     const visible = streets.filter(onMap);
     const town = selectedTown();
-    const detail = z >= 0.13 || (camera.planned && z >= 0.1);
+    const detail = z >= 0.13 || (camera.planned && z >= 0.065);
 
     const target = edit?.at || focusPlace;
     const overview = visitorMode && camera.planned && !target;
@@ -451,7 +451,7 @@ function drawBaseMap(view) {
     const plan = target?.kind && roadLimit(target);
     if (overview && detail) {
         // A soft corridor around the roads avoids drawing an exact circuit boundary.
-        path([...plannedRoutes, ...recapRoutes]);
+        path([...plannedRoutes, ...sideRoutes]);
         c.strokeStyle = '#92429424';
         c.lineWidth = clip(z * 112, 10, 180);
         c.stroke();
@@ -482,7 +482,7 @@ function drawBaseMap(view) {
     }
 
     if (overview && detail) {
-        path(recapRoutes);
+        path(sideRoutes);
         c.lineWidth = clip(7 * z, 1.5, 7);
         c.strokeStyle = '#b25887';
         c.stroke();
@@ -626,9 +626,15 @@ function drawTownLabels({ c, w, z, town, overview }, { pins, free, reserve, labe
 // Pin grouping and placement
 
 function pinsForView(z, exporting) {
-    let ordered = shown
-        .slice()
-        .sort((a, b) => Number(b === focusPlace) - Number(a === focusPlace));
+    // Keep the selected report and the planned outage close to their anchors
+    // before placing the larger groups of historical reports.
+    const priority = row => {
+        if (row === focusPlace) {
+            return 2;
+        }
+        return Number(visitorMode && row.kind === 'scheduled');
+    };
+    let ordered = shown.slice().sort((a, b) => priority(b) - priority(a));
     if (visitorMode) {
         if (camera.planned && !info.hidden) {
             ordered = scheduled;
@@ -673,7 +679,8 @@ function pinsForView(z, exporting) {
 function pinPosition(sx, sy, radius, { w, h }, free) {
     let x = sx;
     let y = sy;
-    for (let k = 0; k < 22; k++) {
+    // Leave enough room to spread the last few pins on a short landscape map.
+    for (let k = 0; k < 32; k++) {
         const n = 1 + k * 8;
         for (let i = 0; i < n; i++) {
             const angle = (i * Math.PI * 2) / n;
