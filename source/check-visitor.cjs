@@ -5,7 +5,17 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 process.chdir(path.dirname(__dirname));
 const app=pathToFileURL(path.resolve('publish/index.html')).href;
-const {reports,townNotes,crewPlan,plannedOutage,townRecovery}=require('./reports.json');
+const {reports,townNotes,crewPlan,plannedOutage,townRecovery,utility}=require('./reports.json');
+const totals={164:137,213:176,246:84,342:0};
+assert.equal(utility.cases.length,18);
+assert.equal(new Set(utility.cases.map(c=>c.id)).size,18);
+for(const [town,n] of Object.entries(totals)){
+  assert.equal(utility.cases.filter(c=>c.town===+town).reduce((sum,c)=>sum+c.count,0),n);
+}
+for(const c of utility.cases){
+  assert.ok(c.count>0);
+  assert.equal(reports.filter(r=>r[0]===c.town&&r[1]===c.key&&['active','wire'].includes(r[3])).length,1);
+}
 assert.equal(reports.filter(r=>r[3]==='scheduled').length,8);
 assert.equal(plannedOutage.start,'2027-01-01T08:00:00-05:00');
 assert.equal(crewPlan.time,'4 PM EST');
@@ -28,6 +38,8 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       await p.waitForFunction(()=>window.document.querySelectorAll('.pin').length);
       assert.match(await p.locator('#date').innerText(),/Reading planned outage · Jan 1, 8 AM–noon EST/);
       assert.match(await p.locator('header p').innerText(),/unverified community reports/);
+      assert.match(await p.locator('header p').innerText(),/Jan 1, 8:34 AM EST.*397 customers out/);
+      assert.equal(await p.locator('header p a').getAttribute('href'),utility.url);
       const local=reports.filter(r=>r[3]==='back');
       assert.equal(await p.locator('.pin.reported-back svg').count(),local.length);
       assert.equal(await p.locator('#key .reported-back svg').count(),1);
@@ -58,7 +70,13 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
             if($('#note').textContent!==row.note||info.hidden||!hit($('.pin[aria-pressed=true]')))problems.push('Wrong selection '+row.id);
             const plan=crewAt(row);
             if(plan&&(!$('#plan').textContent.includes(plan.label)||!$('#plan').textContent.includes(tags[plan.status][1].split(' · ')[0])||
-              (row.kind!==plan.status&&!(row.kind==='back'&&plan.status==='progress'))))problems.push('Wrong crew plan '+row.id);
+              (row.kind!==plan.status&&!(['back','restored'].includes(row.kind)&&plan.status==='progress')&&
+                !(row.kind==='active'&&['evening','enroute'].includes(plan.status)))))problems.push('Wrong crew plan '+row.id);
+            if(['active','wire'].includes(row.kind)){
+              const c=caseAt(row);
+              if(!c||!$('#plan').textContent.includes('Case #'+c.id)||!$('#plan').textContent.includes(c.count+' customers out')||
+                !$('#plan a[href="'+utility.recap+'"]'))problems.push('Missing outage data '+row.id);
+            }
             if(row.kind==='wire'&&($('.safety').hidden||category(row)!=='wires'))problems.push('Missing wire warning '+row.id);
             if(wireHistory(row)&&($('.safety').hidden||!pin.classList.contains('wire-history')))problems.push('Missing earlier wire warning '+row.id);
             $('#close').click();
@@ -110,7 +128,9 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         await activate('#home');
       }
       await search('Gleason Road Reading');
-      assert.equal(await p.locator('#status').innerText(),'No report for this street');
+      assert.equal(await p.locator('#status').innerText(),'Nearby outage · Power unknown');
+      assert.match(await p.locator('#plan').innerText(),/Case #12641/);
+      assert.doesNotMatch(await p.locator('#plan').innerText(),/Planned outage/);
       await activate('#home');
       await search('Rachel Road Reading');
       assert.match(await p.locator('#status').innerText(),/Power unknown/);
@@ -151,6 +171,7 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         assert.equal(await p.locator('#source').innerText(),townNotes[id].source);
         const plan=await p.locator('#plan').innerText();
         assert.ok(plan.includes(crewPlan.notice));
+        assert.ok(plan.includes(totals[id]?totals[id]+' customers out across ':'No customers listed without power'));
         for(const area of crewPlan.areas.filter(a=>a.town===id))assert.ok(plan.includes(area.label));
         assert.ok(await p.locator('#home').isVisible());
         assert.equal(await p.locator('.pin[aria-pressed=true]').count(),0);
@@ -180,22 +201,27 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       assert.match(await p.locator('#plan').innerText(),/24–72 hours/);
       await activate('#home');
       for(const [q,label,status,fragment] of [
-        ['Pine Ridge Rd Reading','Pine Ridge Road · Reading','Update requested','9:22 AM'],
+        ['Pine Ridge Rd Reading','Pine Ridge Road · Reading','RMLD outage · Approximate area','46 customers out'],
         ['Sullivan Rd','Sullivan Road · North Reading','Update requested','9:10 AM'],
-        ['Navillus Rd','Navillus Road · North Reading','Update requested','9:10 AM'],
+        ['Navillus Rd','Navillus Road · North Reading','RMLD outage · Approximate area','27 customers out'],
         ['Westward Circle','Westward Circle · North Reading','Power back · Community report','7:59 PM'],
-        ['Wilton Drive','Wilton Drive · Wilmington','Power back · Community report','4:44 PM'],
-        ['Haverhill St Reading','Haverhill Street area · Reading','Power back · Community report','6:34 PM'],
+        ['Westchester Drive','Westchester Drive · North Reading','Earlier report · Power unknown','8:32 AM'],
+        ['Wilton Drive','Wilton Drive · Wilmington','Restored · RMLD','4:44 PM'],
+        ['Haverhill St Reading','Haverhill Street area · Reading','Restored · RMLD','6:34 PM'],
         ['Merrow','Merrow Road · Lynnfield','Restored · RMLD','4 PM EST'],
         ['Willow St Reading','Willow Street · Reading','Work in progress','4 PM EST'],
-        ['Huntingdon and Grey','Huntingdon Rd & Grey Ln · Lynnfield','Update requested','5:31 PM'],
+        ['Huntingdon and Grey','Huntingdon Rd & Grey Ln · Lynnfield','RMLD outage · Approximate area','5:31 PM'],
         ['Caroline Road','Caroline Road · North Reading','Road blockage reported','Town inferred'],
         ['Elm St North Reading','Elm Street · North Reading','Tree removal reported · Power unknown','6:17 PM'],
         ['Elm at Orchard','Elm St & Orchard Dr · North Reading','Earlier tree crew plan','24–72 hours'],
         ['Lafayette Reading','Main St & Lafayette Rd · Reading','Earlier tree crew plan','24–72 hours'],
-        ['Heritage Lynnfield','Heritage Lane · Lynnfield','Outage reported','9:12 AM'],
-        ['Grove St at Franklin St','Grove St & Franklin St · Reading','Outage reported','Town inferred'],
-        ['Wells Rd','Wells Road · Reading','Cable damage reported','10:46 AM']
+        ['Heritage Lynnfield','Heritage Lane · Lynnfield','Restored · RMLD','Nearby · 34 customers out'],
+        ['Grove St at Franklin St','Grove St & Franklin St · Reading','Restored · RMLD','8:02 AM'],
+        ['Wells Rd','Wells Road · Reading','RMLD outage · Approximate area','10:46 AM'],
+        ['Orchard Lane Lynnfield','Orchard Lane · Lynnfield','RMLD outage · Approximate area','4 customers out'],
+        ['Baldwin Lane','Baldwin Lane · Lynnfield','Reconnection requested','Nearby · 4 customers out'],
+        ['Meade Rd','Meade Road · North Reading','Nearby outage · Power unknown','112 customers out'],
+        ['Linnea Lane','Linnea Lane · Reading','RMLD outage · Approximate area','7:43 AM']
       ]){
         await search(q);
         assert.equal(await p.locator('#place').innerText(),label);
