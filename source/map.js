@@ -6,6 +6,9 @@ const streets=[],historyStack=[];
 function crewAt(row){
   return B.crewPlan?.areas.find(a=>(a.mapTown??a.town)===+row.town&&a.keys.includes(row.key));
 }
+function wireHistory(row){
+  return !!B.pastWireReports?.some(a=>a.town===+row.town&&a.key===row.key);
+}
 const catalog=groupIDs.flatMap(town=>Object.entries(G.places[town]).filter(([key])=>!key.includes('|')).map(([key,xy])=>({town:Number(town),key,xy,label:pretty(key)})));
 function bounds(paths){
   let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;

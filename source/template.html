@@ -67,11 +67,11 @@ header .intro{flex:1 1 540px;min-width:0}
 <div class="date"><small id="batchLabel">Batch received</small> <b id="date"></b><small id="timeNote">Original post times unavailable</small></div>
 </header>
 <p class="warning"><strong>Dec 28 storm and local outages.</strong> <span id="batchSources"></span>Conditions may have changed. A question does not confirm an outage.</p>
-<div id="wireNote" hidden><span><b>Wires reported</b> on Olde Towne Road and Comeau Road.</span> Stay at least 30 feet away from downed lines and <a href="https://www.rmld.com/301/Report-an-Outage" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
+<div id="wireNote" hidden><span><b>Earlier wire reports</b> on Olde Towne Road and Comeau Road. RMLD reported power restored near Comeau but did not confirm wire clearance.</span> Stay at least 30 feet away from downed lines and <a href="https://www.rmld.com/301/Report-an-Outage" target="_blank" rel="noopener">call RMLD immediately</a> at <a href="tel:+17819426598">781-942-6598</a>.</div>
 <details id="bulletin" hidden>
 <summary>RMLD update, unanswered questions and map notes</summary>
-<p><b>Dec 31 crew plan.</b> RMLD said tree debris and extensive damage were slowing repairs. Mutual aid crews were helping. RMLD said work in unlisted areas was unlikely on Dec 31 and could not guarantee restoration in listed areas. Staff review messages and outage forms, but high call volume limits non-emergency callbacks.</p>
-<p><b>Timing.</b> Estimates and crew plans can change. The utility update’s posting time was not supplied. References to that day or the next morning describe the original plans. Comment times are Eastern.</p>
+<p><b>Dec 31, 4 PM ET.</b> <span id="planNotice"></span> RMLD expects individual service repairs after area restoration, toward the end of that window.</p>
+<p>Comment times are Eastern. A resident reporting power back may only be describing their own home.</p>
 <div id="townNotes"></div>
 <p><b>Without a reliable location.</b> The Dec 30 Pine Ridge Road question did not name a town. The separate Dec 31 question specified Reading and is mapped there. An unnamed emergency exit and a report of a crew arriving at an unspecified location remain unmapped.</p>
 <p><b>Approximate matches.</b> The Main Street and Cook pin uses <a href="https://www.wilmingtonma.gov/sites/g/files/vyhlif5221/f/agendas/correspondence_june_10.pdf#page=4" target="_blank" rel="noopener">Wilmington’s Cook Avenue</a>. The update calls it Cook Street. The Grant is shown as a <a href="https://www.lynnfieldma.gov/m/NewsFlash/Home/Detail/234" target="_blank" rel="noopener">Lynnfield neighborhood</a>, with no specific street confirmed. Walnut near Market is matched by street names.</p>
@@ -126,9 +126,11 @@ const cleanDocument='<!doctype html>'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 const G=JSON.parse($('#base').textContent), B=JSON.parse($('#batch').textContent);
 const statusKey={
-  planned:['#96550a','Planned repairs'],tree:['#38639b','Tree crew planned'],damage:['#53697a','Cable damage reported'],
-  out:['#ad3329','Out in update'],report:['#99315d','Possible outage'],work:['#96550a','Repair update'],partial:['#12716e','Mostly restored'],
-  mixed:['#70499b','Restoration unconfirmed'],back:['#196242','Reported restored'],ask:['#53697a','Update requested'],
+  planned:['#96550a','Planned repairs'],tree:['#53697a','Earlier tree plan'],damage:['#53697a','Cable damage reported'],
+  out:['#ad3329','Out in update'],report:['#99315d','Possible outage'],work:['#53697a','Earlier repair update'],partial:['#12716e','Mostly restored'],
+  mixed:['#70499b','Restoration unconfirmed'],back:['#286794','Power back (resident)'],ask:['#53697a','Update requested'],
+  restored:['#10775b','Restored by RMLD'],progress:['#96550a','Work in progress'],evening:['#96550a','Evening start planned'],
+  enroute:['#96550a','Crew en route'],complete:['#53697a','Work completed'],cleared:['#53697a','Tree removal reported'],blocked:['#53697a','Road blockage reported'],
   wire:['#921425','Wires reported'],reported:['#b33119','Outage reported'],signal:['#39435a','Traffic signals'],reconnect:['#7c4381','Reconnection request']
 };
 const reports=B.reports.map(([town,key,label,kind,note,source,url,xy,edited],i)=>({town,key,label,kind,note,source,url,id:i+1,xy:xy||G.places[town][key],edited}));
@@ -138,6 +140,7 @@ $('#date').textContent=stamp;
 if(B.dated){
   $('#batchSources').textContent='This snapshot combines Facebook comments with RMLD updates. ';
   $('#bulletin').hidden=$('#wireNote').hidden=false;
+  $('#planNotice').textContent=B.crewPlan?.notice||'';
   $('#timeNote').textContent=B.latestReport?'Latest timed comment · '+formatDate(B.latestReport):'Dec 30 comments · 5:14–8:58 PM ET';
   for(const [id,update] of Object.entries(B.townNotes||{})){
     const p=document.createElement('p');
@@ -153,10 +156,10 @@ const helper=(tag,txt,cls='')=>{const el=document.createElement(tag);el.classNam
 const townName=id=>G.towns[id].name;
 const filters={'All places':()=>true,'Community':r=>/comment|community|discussion/i.test(r.source),
   'Outages':r=>['reported','out','wire','report'].includes(r.kind),
-  'RMLD':r=>r.source.startsWith('RMLD')||crewAt(r),
-  'Repairs':r=>['work','reconnect'].includes(r.kind)||crewAt(r),
-  'Restoration':r=>['mixed','partial','back'].includes(r.kind),
-  'Questions':r=>r.kind==='ask','Wires':r=>r.kind==='wire','Signals':r=>r.kind==='signal'};
+  'RMLD':r=>/RMLD/.test(r.source)||crewAt(r),
+  'Repairs':r=>['work','planned','progress','evening','enroute','tree','cleared','complete','reconnect'].includes(r.kind),
+  'Restoration':r=>['mixed','partial','back','restored'].includes(r.kind),
+  'Questions':r=>r.kind==='ask','Wires':r=>r.kind==='wire'||wireHistory(r),'Signals':r=>r.kind==='signal'};
 let filter='All places',shown=[],current=null;
 const groupIDs=Object.keys(G.towns).sort((a,b)=>townName(a).localeCompare(townName(b)));
 for(const id of groupIDs) $('#town').add(new Option(townName(id),id));
@@ -165,12 +168,11 @@ for(const name of Object.keys(filters)){
   const btn=helper('button',name);btn.onclick=()=>{filter=name;resetView()};$('.filters').append(btn);
 }
 $('#town').onchange=()=>resetView();
-const displayKind=r=>crewAt(r)&&['work','ask'].includes(r.kind)?(crewAt(r).tree?'tree':'planned'):r.kind;
-const tone=r=>statusKey[displayKind(r)][0];
-const tag=r=>statusKey[displayKind(r)][1];
+const tone=r=>statusKey[r.kind][0];
+const tag=r=>statusKey[r.kind][1];
 function detailNote(r){
   const area=crewAt(r);
-  return area?'RMLD’s Dec 31 '+(area.tree?'tree crew':'repair')+' plan includes '+area.label+'. No restoration time was given. '+r.note:r.note;
+  return area&&area.status!==r.kind?'RMLD · Dec 31, '+B.crewPlan.time+' · '+statusKey[area.status][1]+' — '+area.label+'. '+r.note:r.note;
 }
 const directions=r=> 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.key.includes('|')?r.key.split('|').map(pretty).join(' & '):r.label.replace('Upper ','').replace(' area','').split(' / ')[0])+', '+townName(r.town)+', MA');
 const commentTime=r=>r.source.match(/\d{1,2}(?::\d{2})? (?:AM|PM)/g)?.at(-1);
@@ -260,7 +262,7 @@ function render(selected){
   $('#n').textContent=shown.length+(shown.length===1?' place':' places');
   const list=$('#places');list.replaceChildren();$('#key').replaceChildren();
   for(const [kind,[color,name]] of Object.entries(statusKey)){
-    if(!shown.some(r=>displayKind(r)===kind))continue;
+    if(!shown.some(r=>r.kind===kind))continue;
     const item=helper('span',name);item.style.setProperty('--tone',color);item.prepend(helper('i',''));$('#key').append(item);
   }
   for(const id of groupIDs){

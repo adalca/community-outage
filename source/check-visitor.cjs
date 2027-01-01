@@ -6,8 +6,11 @@ const path=require('node:path');
 process.chdir(path.dirname(__dirname));
 const app=pathToFileURL(path.resolve('publish/index.html')).href;
 const {reports,townNotes,crewPlan}=require('./reports.json');
-assert.equal(crewPlan.areas.filter(a=>a.tree).length,6);
-assert.equal(crewPlan.areas.filter(a=>!a.tree).length,12);
+assert.equal(crewPlan.time,'4 PM EST');
+assert.equal(crewPlan.areas.length,16);
+for(const [status,count] of Object.entries({restored:9,progress:4,complete:1,enroute:1,evening:1})){
+  assert.equal(crewPlan.areas.filter(a=>a.status===status).length,count,status);
+}
 assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.html'));
 (async()=>{
   const b=await chromium.launch({channel:'chrome',headless:true});
@@ -21,7 +24,8 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       p.on('request',req=>{if(req.url().startsWith('http'))errors.push(req.url())});
       await p.goto(app);
       await p.waitForFunction(()=>window.document.querySelectorAll('.pin').length);
-      assert.match(await p.locator('#date').innerText(),/10:46 AM EST/);
+      assert.match(await p.locator('#date').innerText(),/7:59 PM EST/);
+      assert.match(await p.locator('header p').innerText(),/4 PM EST/);
       await p.screenshot({path:'source/simple-'+width+'.png'});
       assert.equal(await p.locator('#info:visible,aside,.filters,#add,#save').count(),0);
       assert.equal(await p.locator('button:visible:not(.pin):not(.town-label)').count(),2);
@@ -42,8 +46,10 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
             pin.click();
             if($('#note').textContent!==row.note||info.hidden||!hit($('.pin[aria-pressed=true]')))problems.push('Wrong selection '+row.id);
             const plan=crewAt(row);
-            if(plan&&(!$('#plan').textContent.includes(plan.label)||!$('#status').textContent.includes(plan.tree?'Tree crew planned':'Repairs planned')))problems.push('Wrong crew plan '+row.id);
+            if(plan&&(!$('#plan').textContent.includes(plan.label)||!$('#plan').textContent.includes(tags[plan.status][1].split(' · ')[0])||
+              (row.kind!==plan.status&&!(row.kind==='back'&&plan.status==='progress'))))problems.push('Wrong crew plan '+row.id);
             if(row.kind==='wire'&&($('.safety').hidden||category(row)!=='wires'))problems.push('Missing wire warning '+row.id);
+            if(wireHistory(row)&&($('.safety').hidden||!pin.classList.contains('wire-history')))problems.push('Missing earlier wire warning '+row.id);
             $('#close').click();
           }
           if(clustered)$('#home').click();
@@ -83,22 +89,38 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
       assert.equal(await p.locator('#note').innerText(),townNotes[213].note);
       await p.screenshot({path:'source/town-'+width+'.png'});
       await activate('#home');
-      for(const [q,expected] of [['Liberty Street','Bancroft & Liberty'],['Shawsheen Ave','Cushing and Wilton'],['Bates North Reading','Bates Avenue'],['Bates Wilmington','Bates Avenue'],['North Main Street Lynnfield','North Main Street'],['Lafayette Reading','Main Street at Lafayette'],['Elm at Orchard','Elm Street at Orchard'],['Oakdale Road','Oakdale Road area'],['Daventry','Daventry Court'],['Comeau Road','Comeau Road & Lakeside']]){
+      for(const [q,expected] of [['Liberty Street','Bancroft & Liberty'],['Shawsheen Ave','Cushing and Wilton'],['Bates North Reading','Bates Avenue'],['Bates Wilmington','Bates Avenue'],['North Main Street Lynnfield','North Main Street'],['Oakdale Road','Oakdale Road area'],['Daventry','Daventry Court'],['Comeau Road','Comeau Road & Lakeside']]){
         await search(q);
         assert.ok((await p.locator('#plan').innerText()).includes(expected),q);
-        if(q==='Shawsheen Ave')assert.ok(await p.evaluate(()=>crewAt(current).segment.length>4));
+        if(q==='Shawsheen Ave'){
+          assert.ok(await p.evaluate(()=>crewAt(current).segment.length>4));
+          assert.match(await p.locator('#status').innerText(),/Power unconfirmed/);
+        }
         if(q==='Comeau Road')assert.ok(await p.locator('.safety').isVisible());
         await activate('#home');
       }
-      await search('Haverhill St Reading');
-      assert.match(await p.locator('#note').innerText(),/5:26 AM on Dec 31/);
-      assert.match(await p.locator('#source').innerText(),/Boston’s Wicked North Shore/);
+      await search('Russet Lane');
+      assert.ok(await p.locator('#service[open]').isVisible());
+      assert.equal(await p.locator('#service a').first().getAttribute('href'),'mailto:rweiden@rmld.com');
+      await activate('#home');
+      await search('Marla Lane');
+      assert.ok(await p.locator('#service').isHidden());
+      assert.match(await p.locator('#plan').innerText(),/24–72 hours/);
       await activate('#home');
       for(const [q,label,status,fragment] of [
         ['Pine Ridge Rd Reading','Pine Ridge Road · Reading','Update requested','9:22 AM'],
         ['Sullivan Rd','Sullivan Road · North Reading','Update requested','9:10 AM'],
         ['Navillus Rd','Navillus Road · North Reading','Update requested','9:10 AM'],
-        ['Westward Circle','Westward Circle · North Reading','Outage reported','Neither confirmed'],
+        ['Westward Circle','Westward Circle · North Reading','Power back · Community report','7:59 PM'],
+        ['Wilton Drive','Wilton Drive · Wilmington','Power back · Community report','4:44 PM'],
+        ['Haverhill St Reading','Haverhill Street area · Reading','Power back · Community report','6:34 PM'],
+        ['Merrow','Merrow Road · Lynnfield','Restored · RMLD','4 PM EST'],
+        ['Willow St Reading','Willow Street · Reading','Work in progress','4 PM EST'],
+        ['Huntingdon and Grey','Huntingdon Rd & Grey Ln · Lynnfield','Update requested','5:31 PM'],
+        ['Caroline Road','Caroline Road · North Reading','Road blockage reported','Town inferred'],
+        ['Elm St North Reading','Elm Street · North Reading','Tree removal reported · Power unknown','6:17 PM'],
+        ['Elm at Orchard','Elm St & Orchard Dr · North Reading','Earlier tree crew plan','24–72 hours'],
+        ['Lafayette Reading','Main St & Lafayette Rd · Reading','Earlier tree crew plan','24–72 hours'],
         ['Heritage Lynnfield','Heritage Lane · Lynnfield','Outage reported','9:12 AM'],
         ['Grove St at Franklin St','Grove St & Franklin St · Reading','Outage reported','Town inferred'],
         ['Wells Rd','Wells Road · Reading','Cable damage reported','10:46 AM']
@@ -110,8 +132,9 @@ assert.deepEqual(fs.readFileSync('index.html'),fs.readFileSync('publish/index.ht
         await activate('#home');
       }
       for(const [q,place,fragment] of [
-        ['Applegate Ln','Apple Gate Lane · Reading','7:49 PM'],
-        ['Deborah Dr','Deborah Drive · Reading','7:49 PM'],
+        ['Applegate Ln','Apple Gate Lane · Reading','Restored · RMLD'],
+        ['Deborah Dr','Deborah Drive · Reading','Restored · RMLD'],
+        ['Covey Hill','Covey Hill Road · Reading','Restored · RMLD'],
         ['Marla Ln','Marla Lane · Reading','some homes'],
         ['Southwick Rd','Southwick Road · North Reading','Reply time unknown']
       ]){
