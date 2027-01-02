@@ -53,6 +53,9 @@ if (outage) {
         chooseTown(outage.town, true);
     };
     date.append(notice);
+} else if (restoration?.headline) {
+    date.dateTime = restoration.date;
+    date.append(restoration.headline);
 } else {
     date.dateTime = B.latestReport || B.snapshot;
     date.append(
@@ -69,12 +72,12 @@ if (outage) {
 }
 
 if (restoration) {
-    const latest = new Date(B.latestReport).toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
+    const latest = new Date(B.latestReport).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
         timeZone: 'America/New_York',
-        timeZoneName: 'short',
     });
+    $('#service').append(helper('p', restoration.contact));
     $('header p').replaceChildren(
         'This unofficial map combines RMLD’s ' + restoration.time + ' update with ',
         helper('strong', 'unverified community reports'),
@@ -123,7 +126,7 @@ const categories = {
             '7.7L6 20.2a2 2 0 1 1-2.8-2.8l7.3-7.3A6 6 0 0 1 14 5Z" ' +
             'fill="currentColor"/>',
     ],
-    restored: ['Power on', '#10775b', '<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
+    restored: ['Restored', '#10775b', '<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
     local: ['Reported back', '#14654f', '<path d="m4 12 5 5L20 6" stroke-width="2.4"/>'],
     wires: [
         'Wires',
@@ -141,6 +144,8 @@ const categories = {
 };
 
 const tags = {
+    areaRestored: ['restored', 'Area restored · RMLD'],
+    individual: ['other', 'Individual service unconfirmed'],
     assigned: ['repair', 'Line crew assigned'],
     queued: ['repair', 'Awaiting crew'],
     unaffected: ['restored', 'No outage · RMLD'],
@@ -167,7 +172,7 @@ const tags = {
     wire: ['wires', 'Wires reported'],
     mixed: ['other', 'Restoration unconfirmed'],
     ask: ['other', 'Update requested'],
-    signal: ['other', 'Traffic signal outage'],
+    signal: ['other', 'Earlier traffic signal report'],
     reconnect: ['other', 'Reconnection requested'],
     damage: ['other', 'Cable damage reported'],
 };
@@ -336,25 +341,15 @@ function addPlanLine(name, text) {
 }
 
 function appendTownUpdate(town) {
-    const areas = restoration.areas.filter(a => a.town === +town);
-    if (areas.length) {
-        planBox.append(helper('p', areas.map(a => a.text).join(' ')));
+    const areas = restoration.areas.filter(area => area.town === +town);
+    planBox.append(helper('p', areas.map(area => area.text).join(' ')));
+    if (!areaRestored(town)) {
         planBox.append(helper('small', restoration.notice));
-    } else {
-        planBox.append(helper('p', 'RMLD did not list this town among its focus areas.'));
     }
-    const afternoon = B.afternoonOutage;
-    if (afternoon?.town === +town) {
-        const streets = shown.filter(afternoonAt).map(row => row.label.split(' · ')[0]);
-        addPlanLine('2 PM shutoff · Restored', streets.join(', '));
-        planBox.append(helper('small', afternoon.signals));
-    }
-
-    const community = B.townNotes[town]?.community;
-    if (community) {
-        addPlanLine('Community reports · Unverified', community);
-    }
-    planBox.append(helper('small', restoration.service));
+    planBox.append(
+        helper('p', restoration.service),
+        helper('small', restoration.emergency)
+    );
 }
 
 function appendEarlierMap(town, row, nearby) {
@@ -413,6 +408,18 @@ function appendPlannedOverview(focusOutage) {
 
 /** Return true when the planned outage is the only relevant notice. */
 function appendPlannedWork(town, row, focusOutage) {
+    const earlier = B.earlierPlannedOutage;
+    if (+town === earlier?.town && row?.key === 'SUMMER AVENUE|WALNUT STREET') {
+        const history = helper('small', 'Earlier outage · ' + earlier.window + ' · ');
+        history.append(
+            link('Reading Recap’s map', earlier.recap.url),
+            ' · ',
+            link('Town update', earlier.townRecovery.url)
+        );
+        planBox.append(history);
+        return true;
+    }
+
     if (+town !== outage?.town) {
         return false;
     }
@@ -423,18 +430,6 @@ function appendPlannedWork(town, row, focusOutage) {
 
     if (row.kind === 'scheduled') {
         planBox.append(helper('p', outage.reason), helper('small', outage.sideStreets));
-        return true;
-    }
-
-    const earlier = B.earlierPlannedOutage;
-    if (earlier && row.key === 'SUMMER AVENUE|WALNUT STREET') {
-        const history = helper('small', 'Earlier outage · ' + earlier.window + ' · ');
-        history.append(
-            link('Reading Recap’s map', earlier.recap.url),
-            ' · ',
-            link('Town update', earlier.townRecovery.url)
-        );
-        planBox.append(history);
         return true;
     }
 
@@ -493,79 +488,50 @@ function crewAreaLabel(area) {
     return area.label + ' (listed under ' + listed + ', mapped in ' + mapped + ')';
 }
 
-function appendCrewHistory(town, row, nearby) {
-    if (row) {
-        const area = crewAt(row);
-        if (area) {
-            addPlanLine(
-                bulletin,
-                tags[area.status][1].split(' · ')[0] + ' — ' + area.label + '.'
-            );
-        } else if (row.kind === 'reconnect') {
-            addPlanLine(
-                bulletin,
-                'Individual service repairs follow area restoration. RMLD expected ' +
-                    'them toward the end of the 72-hour window.'
-            );
-        } else if (
-            !nearby &&
-            [
-                'reported',
-                'report',
-                'out',
-                'wire',
-                'work',
-                'damage',
-                'ask',
-                'mixed',
-                'cleared',
-                'tree',
-            ].includes(row.kind)
-        ) {
-            addPlanLine(bulletin, crewPlan.unlisted);
-        }
-    } else {
-        const history = helper('strong', bulletin);
-        if (crewPlan.url) {
-            history.replaceChildren(link(bulletin, crewPlan.url));
-        }
-        planBox.append(history);
-        const areas = crewPlan.areas.filter(a => a.town === +town || a.mapTown === +town);
-        for (const status of ['restored', 'complete', 'progress', 'enroute', 'evening']) {
-            const list = areas.filter(area => area.status === status).map(crewAreaLabel);
-            if (list.length) {
-                addPlanLine(tags[status][1].split(' · ')[0], list.join(' · '));
-            }
-        }
-        planBox.append(helper('small', crewPlan.notice));
+// Keep the earlier crew details only where they still agree with the report.
+function appendCrewHistory(row) {
+    const area = crewAt(row);
+    if (area && area.status === row.kind) {
+        addPlanLine(
+            bulletin,
+            tags[area.status][1].split(' · ')[0] + ' — ' + crewAreaLabel(area)
+        );
     }
 }
 
 function showPlan(town, row, focusOutage = false) {
     planBox.replaceChildren();
     const service = $('#service');
-    service.open = row?.kind === 'reconnect';
+    service.open = row?.kind === 'reconnect' || row?.kind === 'individual';
+    const serviceKinds = ['restored', 'back', 'partial', 'remaining', 'reconnect', 'individual'];
     service.hidden =
         focusOutage ||
         !crewPlan ||
-        (!!row &&
-            !['restored', 'back', 'partial', 'remaining', 'reconnect'].includes(row.kind));
+        (!!row && !areaRestored(town) && !serviceKinds.includes(row.kind));
 
     const plannedOnly = appendPlannedWork(town, row, focusOutage);
-    if (afternoonAt(row)) {
-        planBox.append(helper('p', B.afternoonOutage.reason));
-    }
-    if (restoration && !row && !focusOutage) {
-        appendTownUpdate(town);
-    }
-    const nearby = row && caseAt(row);
-    if (utility && !focusOutage && (!row || nearby)) {
-        appendEarlierMap(town, row, nearby);
+    if (restoration && !focusOutage) {
+        if (!row) {
+            appendTownUpdate(town);
+        } else if (row.kind === 'areaRestored' || (areaRestored(town) && !row.kind)) {
+            addPlanLine(
+                'RMLD · ' + restoration.time,
+                'All area outages in ' + townName(town) +
+                    ' were restored. Individual service may still be out.'
+            );
+        } else if (afternoonAt(row)) {
+            planBox.append(helper('p', B.afternoonOutage.reason));
+        } else if (focusAt(row) && category(row) === 'repair') {
+            planBox.append(helper('small', restoration.notice));
+        }
     }
 
-    // A newer street update supersedes the old plan and its generic time estimate.
-    if (crewPlan && !plannedOnly && !(row && focusAt(row))) {
-        appendCrewHistory(town, row, nearby);
+    const nearby = row && caseAt(row);
+    if (utility && !focusOutage && ((!row && !restoration) || nearby)) {
+        appendEarlierMap(town, row, nearby);
+    }
+    if (crewPlan && row && !plannedOnly && !focusAt(row)) {
+        appendCrewHistory(row);
     }
     planBox.hidden = !planBox.childElementCount;
 }
@@ -651,8 +617,11 @@ function reportStatus(row) {
     if (row.kind) {
         return tag(row);
     }
+    if (areaRestored(row.town)) {
+        return 'Area restored · Individual service unknown';
+    }
     if (caseAt(row)) {
-        return 'Nearby outage · Power unknown';
+        return 'Earlier nearby outage · Power unknown';
     }
     if (+row.town === outage?.town && (outage.connections[row.key] || recapMatch(row))) {
         return 'Near planned work · Power unknown';
@@ -681,7 +650,10 @@ function choose(row) {
         current ? tone(row) : recapMatch(row) ? '#923366' : '#416074'
     );
     showPlan(row.town, row);
-    $('#note').textContent = row.note || 'Power status is unknown.';
+    const fallback = areaRestored(row.town)
+        ? 'No separate report for this street.'
+        : 'Power status is unknown.';
+    $('#note').textContent = row.note || fallback;
     // Show a newer restoration before the historical crew plan it supersedes.
     if (
         focusAt(row) ||
@@ -783,7 +755,7 @@ function searchRank(row) {
     if (row.isTown) {
         return 6;
     }
-    if (row.kind === 'scheduled') {
+    if (row.kind === 'scheduled' || row.kind === 'areaRestored') {
         return 4;
     }
     if (row.kind) {
@@ -839,7 +811,7 @@ function find() {
             status.style.color = tone(row);
             btn.append(status);
         } else if (!row.isTown && caseAt(row)) {
-            btn.append(helper('small', 'Nearby outage · Power unknown'));
+            btn.append(helper('small', 'Earlier nearby outage · Power unknown'));
         } else if (recapMatch(row)) {
             btn.append(helper('small', 'Reading Recap · Approximate area'));
         }
@@ -929,6 +901,9 @@ new ResizeObserver(() => {
 function openPlannedLink() {
     if (outage && location.hash === '#planned') {
         chooseTown(outage.town, true);
+    } else if (B.eveningOutage && location.hash === '#planned') {
+        // An older shared link should open the town's latest status.
+        chooseTown(B.eveningOutage.town);
     } else {
         draw();
     }

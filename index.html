@@ -64,7 +64,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            white-space: nowrap;
+            white-space: normal;
             color: #48616b;
             font-size: 13px;
             font-variant-numeric: tabular-nums;
@@ -834,12 +834,12 @@
                 <details id="service" hidden>
                     <summary>Storm reconnections</summary>
                     <p>
-                        RMLD expects individual service calls after all area outages are restored,
-                        toward the end of its 72-hour estimate.
+                        Individual repairs and reconnections continue through the weekend.
+                        Single-customer outages do not appear on RMLD’s map.
                     </p>
                     <p>
-                        If your neighborhood has power but your storm-damaged service needs RMLD
-                        repair or reconnection, email
+                        RMLD’s Dec 31 instructions for storm-damaged service apply once
+                        neighborhood power returns. For repair or reconnection, email
                         <a href="mailto:rweiden@rmld.com">rweiden@rmld.com</a>
                         with your full address and contact information. This email is for storm
                         reconnections only.
@@ -878,19 +878,15 @@
     <!-- Outage reports and notices from source/reports.json. -->
     <script type="application/json" id="batch">
         {
-          "snapshot": "2027-01-01T18:29:00-05:00",
+          "snapshot": "2027-01-02T09:27:00-05:00",
           "latestReport": "2027-01-01T17:08:00-05:00",
           "dated": true,
-          "plannedOutage": {
+          "eveningOutage": {
             "town": 246,
             "start": "2027-01-01T18:00:00-05:00",
             "end": "2027-01-01T20:30:00-05:00",
             "window": "Jan 1, approx. 6–8:30 PM EST",
-            "reason": "A large tree is on the primary lines. RMLD plans to cut power for about 2½ hours once crews and the crane are ready.",
-            "sideStreets": "RMLD included connecting side streets but didn’t name them. The map shows possible connections.",
-            "sideStreetSources": [
-              "MAIN STREET"
-            ],
+            "reason": "RMLD planned a temporary shutoff for tree removal on Main Street between Franklin and Forest, including connecting side streets.",
             "limits": {
               "MAIN STREET": {
                 "from": "FRANKLIN STREET",
@@ -908,55 +904,14 @@
                   ]
                 ]
               }
-            },
-            "headline": "Reading · Main St planned outage",
-            "connections": {
-              "IRVING STREET": "MAIN STREET",
-              "FAIRCHILD DRIVE": "MAIN STREET",
-              "ROCKY ROAD": "MAIN STREET",
-              "NELSON AVENUE": "MAIN STREET",
-              "WILLARD ROAD": "MAIN STREET",
-              "LAFAYETTE ROAD": "MAIN STREET",
-              "BRENTWOOD DRIVE": "MAIN STREET",
-              "PEARL STREET": "MAIN STREET",
-              "VETERANS WAY": "MAIN STREET"
-            },
-            "sideRoutes": [
-              [8547, 7439, 8580, 7439, 8615, 7440, 8633, 7440],
-              [
-                8532, 7093, 8515, 7094, 8498, 7096, 8478, 7099, 8460, 7099,
-                8448, 7098, 8436, 7096, 8433, 7095
-              ],
-              [
-                8523, 6657, 8500, 6658, 8473, 6658, 8451, 6653, 8436, 6647,
-                8426, 6641
-              ],
-              [8490, 6325, 8517, 6325, 8549, 6327, 8590, 6329],
-              [8543, 7360, 8596, 7358, 8643, 7357],
-              [8534, 7162, 8518, 7163, 8496, 7162, 8461, 7163, 8434, 7164],
-              [
-                8525, 6741, 8519, 6748, 8512, 6752, 8504, 6754, 8475, 6752,
-                8447, 6739, 8447, 6740, 8446, 6741, 8445, 6742, 8443, 6743,
-                8442, 6744, 8440, 6744, 8439, 6744, 8437, 6744, 8436, 6744,
-                8435, 6744
-              ],
-              [8525, 6741, 8540, 6740],
-              [8525, 6707, 8538, 6709],
-              [
-                8512, 6535, 8485, 6538, 8475, 6538, 8470, 6539, 8461, 6539,
-                8451, 6538, 8439, 6534, 8438, 6536, 8437, 6537, 8436, 6538,
-                8434, 6539, 8432, 6539, 8431, 6540, 8429, 6540, 8427, 6539,
-                8425, 6538, 8424, 6537, 8422, 6536, 8422, 6535, 8421, 6533,
-                8421, 6531
-              ]
-            ]
+            }
           },
           "afternoonOutage": {
             "town": 246,
             "start": "2027-01-01T14:00:00-05:00",
             "restored": "2027-01-01T14:37:00-05:00",
             "time": "Jan 1, 2:37 PM EST",
-            "reason": "The town reported power back by 2:37 PM for the 2 PM shutoff. RMLD expected less than two hours to clear a tree tangled in primary cables on Forest Glen Road.",
+            "reason": "The town reported power back by 2:37 PM after the Jan 1 afternoon shutoff for tree work on Forest Glen Road.",
             "signals": "The town listed traffic lights at Lowell/Grove/Willow, Main/Birch Meadow and Main/Forest. Individual signal status was not reported.",
             "limits": {
               "LOWELL STREET": {
@@ -1232,96 +1187,73 @@
           },
           "townNotes": {
             "164": {
-              "note": "Verizon set poles on Tappan, Olde Towne, Hutchins and Pine. RMLD gave no completion times. “Cider” is mapped approximately to Cider Mill Road.",
-              "source": "RMLD · Jan 1, 5 PM EST"
+              "note": "RMLD did not give a restoration time for Olde Towne Road or a new status for Pine Street or Tappan Way.",
+              "source": "RMLD · Jan 2, 2027"
             },
             "213": {
-              "note": "The 5 PM update confirms the remaining Westward Circle customers were reconnected. Westchester Drive was not named.",
-              "source": "RMLD · Jan 1, 5 PM EST"
+              "note": "RMLD gave no completion time for Wright Street or Scotland Heights.",
+              "source": "RMLD · Jan 2, 2027"
             },
             "246": {
-              "community": "A Pine Ridge Road resident still reported no power at 5:08 PM. Wells Road had a separate report of wire damage at 9:57 AM.",
-              "note": "The Jan 1 evening shutoff on Main Street is separate from the earlier work at Forest Glen and at Summer and Walnut.",
-              "source": "Town of Reading · Jan 1, 2:37 PM EST and RMLD · 2:39 PM, 5 PM and evening alert"
+              "note": "The Jan 2 update covers area outages. It does not confirm individual service or clearance of the damaged wire reported on Wells Road.",
+              "source": "RMLD · Jan 2, 2027"
             },
             "342": {
-              "note": "RMLD did not list Wilmington in its Jan 1 focus areas. A resident reported power back on Wilton Drive at 4:44 PM on Dec 31. Individual service may vary.",
-              "source": "Community comment · Dec 31, 4:44 PM ET"
+              "note": "The earlier report from one address on Massachusetts Avenue remains unconfirmed.",
+              "source": "RMLD · Jan 2, 2027"
             }
           },
           "restoration": {
-            "time": "Jan 1, 5 PM EST",
-            "notice": "RMLD may change focus areas as crews assess damage. Restoration times are estimates.",
-            "service": "RMLD staff are taking calls Jan 1. They review messages and reports but cannot return non-emergency calls. The lobby is closed Jan 1–3.",
+            "date": "2027-01-02",
+            "time": "Jan 2",
+            "headline": "Reading and Wilmington · All area outages restored",
+            "restoredTowns": [
+              246,
+              342
+            ],
+            "notice": "Work locations may change. RMLD has not guaranteed restoration on Jan 2.",
+            "service": "Individual repairs and reconnections continue through the weekend. Single-customer outages do not appear on RMLD’s map.",
+            "emergency": "Emergency repairs may require short-notice shutoffs.",
+            "contact": "RMLD is taking calls on Jan 2 at 781-942-6598 and reviewing messages and forms. Non-emergency calls cannot be returned. The lobby is closed this weekend.",
             "areas": [
-              {
-                "town": 213,
-                "keys": [
-                  "LEE ROAD|OAKDALE ROAD",
-                  "NAVILLUS ROAD",
-                  "WESTWARD CIRCLE"
-                ],
-                "text": "Power restored in Oakdale, on Navillus Road and for the remaining Westward Circle customers."
-              },
-              {
-                "town": 213,
-                "keys": [
-                  "ELM STREET"
-                ],
-                "text": "Upper Elm Street repairs are complete."
-              },
-              {
-                "town": 164,
-                "keys": [
-                  "APPLE HILL LANE",
-                  "BALDWIN LANE",
-                  "ORCHARD LANE",
-                  "CIDER MILL ROAD"
-                ],
-                "text": "Apple Hill, Orchard, Baldwin and Cider are restored."
-              },
               {
                 "town": 164,
                 "keys": [
                   "HUNTINGDON ROAD|GREY LANE",
-                  "PINE STREET"
+                  "HUTCHINS CIRCLE"
                 ],
-                "text": "Crews are working on Huntingdon and Pine Street."
+                "text": "RMLD restored power on Huntingdon and Hutchins Circle last night."
               },
               {
                 "town": 164,
                 "keys": [
-                  "TAPPAN WAY",
-                  "OLD TOWNE ROAD",
-                  "HUTCHINS CIRCLE"
+                  "OLD TOWNE ROAD"
                 ],
-                "text": "A crew is assigned to Tappan. The Pine Street crew is due on Olde Towne Road next, and the Tappan crew on Hutchins Circle."
+                "text": "Work continues on Olde Towne Road."
+              },
+              {
+                "town": 213,
+                "keys": [
+                  "WRIGHT STREET"
+                ],
+                "text": "RMLD is replacing a pole and working to restore power on Wright Street."
+              },
+              {
+                "town": 213,
+                "keys": [
+                  "SCOTLAND HEIGHTS"
+                ],
+                "text": "Scotland Heights is also a Jan 2 focus area."
               },
               {
                 "town": 246,
-                "keys": [
-                  "TAMARACK ROAD",
-                  "RICHARDS ROAD",
-                  "TIMBERNECK DRIVE"
-                ],
-                "text": "RMLD reported no outage on Tamarack, Richards or Timberneck."
+                "keys": [],
+                "text": "RMLD reports all area outages in Reading restored."
               },
               {
-                "town": 246,
-                "keys": [
-                  "SUMMER AVENUE|WALNUT STREET",
-                  "FOREST GLEN ROAD|PEARL STREET",
-                  "ORANGE STREET|BELMONT STREET",
-                  "BRENTWOOD DRIVE"
-                ],
-                "text": "The town reported the 2 PM outage restored by 2:37 PM. RMLD reported power back on Pearl, Forest Glen and Main at 2:39 PM. The 5 PM update also lists Summer at Walnut, Belmont at Orange and Brentwood Drive as restored."
-              },
-              {
-                "town": 246,
-                "keys": [
-                  "PINE RIDGE ROAD"
-                ],
-                "text": "Pine Ridge Road has a new pole and line crews on site."
+                "town": 342,
+                "keys": [],
+                "text": "RMLD reports all area outages in Wilmington restored."
               }
             ]
           },
@@ -1476,7 +1408,8 @@
                 "since": "Dec 28, 6:23 PM",
                 "near": [
                   "IRVING STREET"
-                ]
+                ],
+                "superseded": true
               },
               {
                 "town": 246,
@@ -1509,7 +1442,8 @@
                 "key": "FOX RUN LANE",
                 "area": "Fox Run Ln near Franklin St",
                 "since": "Dec 31, 11:55 PM",
-                "near": []
+                "near": [],
+                "superseded": true
               },
               {
                 "town": 164,
@@ -1530,7 +1464,8 @@
                 "key": "SCOTLAND HEIGHTS",
                 "area": "Scotland Heights near Haverhill St",
                 "since": "Dec 30, 11:15 AM",
-                "near": []
+                "near": [],
+                "superseded": true
               },
               {
                 "town": 164,
@@ -1562,9 +1497,9 @@
               164,
               "OLD TOWNE ROAD",
               "Olde Towne Road",
-              "queued",
-              "Verizon set the pole on Olde Towne Road. RMLD plans to send the Pine Street crew here next. A resident reported 100+ hours without power at 10:27 AM. The update did not confirm clearance of previously reported wires.",
-              "RMLD · Jan 1, 5 PM EST + earlier comments"
+              "progress",
+              "RMLD says work continues on Olde Towne Road on Jan 2. Verizon set the pole Jan 1. A resident reported 100+ hours without power that morning. RMLD has not confirmed clearance of the earlier wire report.",
+              "RMLD · Jan 2, 2027 + earlier comments"
             ],
             [
               164,
@@ -1588,8 +1523,8 @@
               164,
               "TAPPAN WAY",
               "Tappan Way",
-              "assigned",
-              "Verizon set the pole and RMLD assigned a line crew to Tappan. No restoration time was given.",
+              "work",
+              "Verizon set the pole and RMLD assigned a crew on Jan 1. The Jan 2 update did not give a status for Tappan Way.",
               "RMLD · Jan 1, 5 PM EST"
             ],
             [
@@ -1679,10 +1614,9 @@
               246,
               "COUNTY ROAD",
               "County Road",
-              "unknown",
-              "An earlier RMLD update attributed this outage to a vehicle crash. Patch reported that the pole needed replacement on Dec 31. No current streetwide status was confirmed.",
-              "Reading Patch · Dec 31, 1:22 PM",
-              "https://patch.com/massachusetts/reading/amp/35506591/reading-opens-compost-center-jan-2-for-storm-debris-lists-recovery-help"
+              "areaRestored",
+              "The earlier County Road outage followed a vehicle crash. RMLD’s Jan 2 update covers Reading as a whole and did not give a separate time for County Road.",
+              "RMLD · Jan 2, 2027 + Dec 31 Reading Patch"
             ],
             [
               246,
@@ -1696,9 +1630,9 @@
               342,
               "MAIN STREET|COOK AVENUE",
               "Main St / Cook area",
-              "work",
-              "Crews were on the way, with an estimate to follow assessment. The update names Cook Street. Wilmington lists Cook Avenue off Main Street, so this intersection is a tentative match.",
-              "RMLD update · approximate match"
+              "areaRestored",
+              "The earlier notice named Main and Cook Street. The pin is an approximate match at Cook Avenue in Wilmington.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               342,
@@ -1739,7 +1673,7 @@
               "DURHAM DRIVE|DAVENTRY COURT",
               "Daventry Ct & Durham Dr",
               "restored",
-              "RMLD reported power back at Daventry and Durham. Crews were working nearby on Huntingdon at 5 PM on Jan 1.",
+              "RMLD reported power back at Daventry and Durham on Dec 31.",
               "RMLD · Dec 31, 4 PM ET",
               "https://www.rmld.com/AlertCenter.aspx?AID=Outage-Alert-Restoration-Efforts-Continu-10"
             ],
@@ -1787,7 +1721,7 @@
               164,
               "THE GRANT",
               "The Grant area",
-              "reported",
+              "unknown",
               "One comment reported 29 homes without power in “the Grant.” Lynnfield is inferred from the neighborhood name. The pin is an approximate area reference and the count is unverified.",
               "Comment · Dec 30, 6:13 PM · town inferred"
             ],
@@ -1906,7 +1840,7 @@
               "SUMMER AVENUE|WALNUT STREET",
               "Summer Ave & Walnut St",
               "restored",
-              "RMLD reported Summer at Walnut restored after the morning tree and repair work. The evening Main Street notice covers a different area.",
+              "RMLD reported Summer at Walnut restored after the morning tree and repair work on Jan 1.",
               "RMLD · Jan 1, 5 PM EST"
             ],
             [
@@ -1940,23 +1874,23 @@
               342,
               "MASSACHUSETTS AVENUE",
               "Massachusetts Avenue",
-              "reported",
-              "A resident reported no power at one address on Massachusetts Avenue. The pin represents the street and does not imply an outage along its full length.",
-              "Comment · Dec 30, 5:58 PM"
+              "individual",
+              "A resident reported one home without power on Massachusetts Avenue on Dec 30. RMLD confirmed all Wilmington area outages restored on Jan 2. The individual address was not confirmed.",
+              "RMLD · Jan 2, 2027 + Dec 30 comment"
             ],
             [
               246,
               "MARLA LANE",
               "Marla Lane",
-              "reported",
-              "A Dec 30 post reported some homes on Marla Lane without power since Dec 29. The Dec 31 restoration announcement for nearby Apple Gate, Covey Hill and Deborah did not name Marla Lane.",
-              "Reading Parents Network / Reading Community Network · Dec 30, 7 PM ET"
+              "areaRestored",
+              "A Dec 30 post reported some homes on Marla Lane without power. RMLD’s Jan 2 townwide update does not confirm each home.",
+              "RMLD · Jan 2, 2027 + Dec 30 community post"
             ],
             [
               213,
               "SOUTHWICK ROAD",
               "Southwick Road",
-              "reported",
+              "unknown",
               "A commenter reported an outage on parts of Southwick Road. They said at least 36 hours had passed since their first report and the outage still did not appear on RMLD’s map.",
               "Reading Parents Network / Reading Community Network · Reply time unknown"
             ],
@@ -1964,10 +1898,9 @@
               342,
               "SHAWSHEEN AVENUE",
               "Shawsheen Ave · Cushing to Wilton",
-              "complete",
-              "RMLD reported work completed only between Cushing Drive and Wilton Drive. It did not explicitly confirm that power was restored.",
-              "RMLD · Dec 31, 4 PM ET",
-              "https://www.rmld.com/AlertCenter.aspx?AID=Outage-Alert-Restoration-Efforts-Continu-10"
+              "areaRestored",
+              "RMLD previously reported work complete on Shawsheen Avenue between Cushing and Wilton. On Jan 2 it confirmed all Wilmington area outages restored.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               342,
@@ -2031,9 +1964,9 @@
               246,
               "PINE RIDGE ROAD",
               "Pine Ridge Road",
-              "progress",
-              "Verizon set the pole this afternoon. RMLD reported line crews on site at 5 PM. At 5:08 PM a resident said they were still waiting for power. Restoration is unconfirmed.",
-              "RMLD · Jan 1, 5 PM EST + unverified comment · 5:08 PM EST"
+              "areaRestored",
+              "A Pine Ridge Road resident was still waiting at 5:08 PM on Jan 1 after the pole was set. RMLD reported all Reading area outages restored on Jan 2. Individual service is unconfirmed.",
+              "RMLD · Jan 2, 2027 + Jan 1 community comment"
             ],
             [
               213,
@@ -2056,9 +1989,9 @@
               246,
               "WELLS ROAD",
               "Wells Road",
-              "wire",
-              "A resident reported a partially broken wire and 90+ hours without power at 9:57 AM. The resident expected repairs Jan 2. RMLD gave no repair date for Wells Road in the 5 PM update.",
-              "Community comments · Jan 1, 9:57 AM EST and Dec 31, 10:46 AM EST"
+              "areaRestored",
+              "A Jan 1 comment reported a partially broken wire and 90+ hours without power. The Jan 2 area restoration update does not confirm that the wire has been cleared or that each home has power.",
+              "RMLD · Jan 2, 2027 + earlier community comments"
             ],
             [
               164,
@@ -2073,18 +2006,17 @@
               246,
               "WILLOW STREET",
               "Willow Street",
-              "progress",
-              "RMLD listed work in progress on Dec 31. No later confirmation was found for Willow Street in Reading. The Jan 1 case near Elm and Duane is in North Reading.",
-              "RMLD · Dec 31, 4 PM ET",
-              "https://www.rmld.com/AlertCenter.aspx?AID=Outage-Alert-Restoration-Efforts-Continu-10"
+              "areaRestored",
+              "RMLD listed Willow Street work in progress on Dec 31. It reported all Reading area outages restored on Jan 2.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               164,
               "HUNTINGDON ROAD|GREY LANE",
               "Huntingdon Rd & Grey Ln",
-              "progress",
-              "RMLD reported line crews on scene and work in progress on Huntingdon. No restoration time was given.",
-              "RMLD · Jan 1, 5 PM EST"
+              "restored",
+              "RMLD reported Huntingdon restored the night of Jan 1. Grey Lane locates the earlier report and was not named separately in this update.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               213,
@@ -2098,8 +2030,8 @@
               164,
               "WHEELER STREET",
               "Wheeler Street",
-              "active",
-              "Of the original 80 customers, 46 had power back by Dec 31. The area includes parts of the Heritage and Tappan neighborhoods. RMLD separately listed Heritage as energized.",
+              "unknown",
+              "The Jan 1 map showed 34 customers out near Wheeler Street. RMLD did not name this area in its Jan 2 update.",
               "RMLD · Lynnfield work plan, Dec 31",
               "https://www.lynnfieldma.gov/DocumentCenter/View/3624/Lynnfield-Restoration-Timeline-12-31-26"
             ],
@@ -2107,35 +2039,33 @@
               164,
               "PINE STREET",
               "Pine Street",
-              "progress",
-              "Verizon replaced the pole. RMLD reported line crews on Pine Street. The crew is due on Olde Towne Road afterward.",
+              "work",
+              "RMLD reported crews on Pine Street on Jan 1 before a planned move to Olde Towne Road. The Jan 2 update did not confirm restoration on Pine Street.",
               "RMLD · Jan 1, 5 PM EST"
             ],
             [
               164,
               "HUTCHINS CIRCLE",
               "Hutchins Circle",
-              "queued",
-              "Verizon set the poles on Hutchins Circle. RMLD plans to send the Tappan crew here after that work is complete.",
-              "RMLD · Jan 1, 5 PM EST"
+              "restored",
+              "RMLD reported power restored on Hutchins Circle the night of Jan 1, after Verizon set the poles.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               246,
               "LINNEA LANE",
               "Linnea Lane",
-              "unknown",
-              "The earlier outage near Linnea Lane began at 7:43 AM. RMLD later confirmed restoration at Forest Glen and Pearl, without specifically naming Linnea Lane.",
-              "RMLD outage map · Jan 1, 8:34 AM",
-              "https://rmldoutages.com/outages"
+              "areaRestored",
+              "The case near Linnea Lane began at 7:43 AM on Jan 1. RMLD reported all Reading area outages restored on Jan 2.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               246,
               "FOX RUN LANE",
               "Fox Run Lane",
-              "active",
-              "This outage is separate from the Grove and Franklin case that closed at 8:02 AM.",
-              "RMLD outage map · Jan 1, 8:34 AM",
-              "https://rmldoutages.com/outages"
+              "areaRestored",
+              "The Jan 1 map showed six customers out near Fox Run Lane and Franklin Street. The Jan 2 update covers all Reading area outages.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               164,
@@ -2149,17 +2079,16 @@
               213,
               "SCOTLAND HEIGHTS",
               "Scotland Heights",
-              "active",
-              "The Dec 31 restoration near Rustic Lane was in Reading. This case is in North Reading.",
-              "RMLD outage map · Jan 1, 8:34 AM",
-              "https://rmldoutages.com/outages"
+              "focus",
+              "RMLD listed Scotland Heights in North Reading for work on Jan 2. It did not confirm restoration or give a time. The Jan 1 map showed an outage near Haverhill Street.",
+              "RMLD · Jan 2, 2027"
             ],
             [
               164,
               "NORTH HILL DRIVE",
               "North Hill Drive",
-              "active",
-              "No restoration time was listed for this case.",
+              "unknown",
+              "This area appeared on the Jan 1 outage map. RMLD did not confirm its status on Jan 2.",
               "RMLD outage map · Jan 1, 8:34 AM",
               "https://rmldoutages.com/outages"
             ],
@@ -2167,8 +2096,8 @@
               213,
               "FIRST STREET",
               "First Street",
-              "active",
-              "No restoration time was listed for this case.",
+              "unknown",
+              "This area appeared on the Jan 1 outage map. RMLD did not confirm its status on Jan 2.",
               "RMLD outage map · Jan 1, 8:34 AM",
               "https://rmldoutages.com/outages"
             ],
@@ -2186,7 +2115,7 @@
               "BRENTWOOD DRIVE",
               "Brentwood Drive",
               "restored",
-              "RMLD confirmed Brentwood Drive restored at 5 PM. The separate evening Main Street notice could affect nearby side streets.",
+              "RMLD confirmed Brentwood Drive restored at 5 PM on Jan 1.",
               "RMLD · Jan 1, 5 PM EST"
             ],
             [
@@ -2252,9 +2181,9 @@
               246,
               "MAIN STREET",
               "Main St · Franklin St to Forest St",
-              "scheduled",
-              "The town reported power back by 2:37 PM on Main from Salem to Franklin. RMLD reported restoration at 2:39 PM for that separate outage. The evening shutoff covers Franklin to Forest.",
-              "Town of Reading · Jan 1, 2:37 PM EST and RMLD · 2:39 PM EST + evening alert",
+              "areaRestored",
+              "RMLD planned a Jan 1 shutoff here around 6–8:30 PM for tree removal. It reported all Reading area outages restored on Jan 2 without giving an exact end time for this section.",
+              "RMLD · Jan 2, 2027 + Jan 1 evening alert",
               "",
               [8527, 6853]
             ],
@@ -2353,6 +2282,14 @@
               "Town of Reading · Jan 1, 2:37 PM EST via RMLD",
               "",
               [9532, 7399]
+            ],
+            [
+              213,
+              "WRIGHT STREET",
+              "Wright Street",
+              "progress",
+              "RMLD is replacing a pole on Wright Street and working to restore power. The Jan 2 update did not say the work was complete.",
+              "RMLD · Jan 2, 2027"
             ]
           ],
           "pastWireReports": [
@@ -2367,6 +2304,10 @@
             {
               "town": 246,
               "key": "FOREST GLEN ROAD|PEARL STREET"
+            },
+            {
+              "town": 246,
+              "key": "WELLS ROAD"
             }
           ],
           "earlierPlannedOutage": {
@@ -2581,7 +2522,15 @@
             }
         }
 
+        function areaRestored(town) {
+            return B.restoration?.restoredTowns?.includes(+town);
+        }
+
         function roadLimit(row) {
+            // Main Street also has separate reports for signals and the 2 PM outage.
+            if (row.kind === 'areaRestored' && +row.town === B.eveningOutage?.town) {
+                return B.eveningOutage.limits[row.key] || crewAt(row);
+            }
             if (row.kind === 'scheduled') {
                 return B.plannedOutage?.limits[row.key];
             }
@@ -3069,7 +3018,7 @@
                         ? '#7440ae'
                         : recapMatch(target)
                           ? '#b25887'
-                          : afternoonAt(target)
+                          : afternoonAt(target) || target.kind === 'areaRestored'
                             ? '#10775b'
                             : '#118897';
                 c.stroke();
@@ -3541,6 +3490,9 @@
                 chooseTown(outage.town, true);
             };
             date.append(notice);
+        } else if (restoration?.headline) {
+            date.dateTime = restoration.date;
+            date.append(restoration.headline);
         } else {
             date.dateTime = B.latestReport || B.snapshot;
             date.append(
@@ -3557,12 +3509,12 @@
         }
 
         if (restoration) {
-            const latest = new Date(B.latestReport).toLocaleTimeString('en-US', {
-                hour: 'numeric',
-                minute: '2-digit',
+            const latest = new Date(B.latestReport).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
                 timeZone: 'America/New_York',
-                timeZoneName: 'short',
             });
+            $('#service').append(helper('p', restoration.contact));
             $('header p').replaceChildren(
                 'This unofficial map combines RMLD’s ' + restoration.time + ' update with ',
                 helper('strong', 'unverified community reports'),
@@ -3611,7 +3563,7 @@
                     '7.7L6 20.2a2 2 0 1 1-2.8-2.8l7.3-7.3A6 6 0 0 1 14 5Z" ' +
                     'fill="currentColor"/>',
             ],
-            restored: ['Power on', '#10775b', '<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
+            restored: ['Restored', '#10775b', '<path d="m5 12 4.5 4.5L19 7" stroke-width="3"/>'],
             local: ['Reported back', '#14654f', '<path d="m4 12 5 5L20 6" stroke-width="2.4"/>'],
             wires: [
                 'Wires',
@@ -3629,6 +3581,8 @@
         };
 
         const tags = {
+            areaRestored: ['restored', 'Area restored · RMLD'],
+            individual: ['other', 'Individual service unconfirmed'],
             assigned: ['repair', 'Line crew assigned'],
             queued: ['repair', 'Awaiting crew'],
             unaffected: ['restored', 'No outage · RMLD'],
@@ -3655,7 +3609,7 @@
             wire: ['wires', 'Wires reported'],
             mixed: ['other', 'Restoration unconfirmed'],
             ask: ['other', 'Update requested'],
-            signal: ['other', 'Traffic signal outage'],
+            signal: ['other', 'Earlier traffic signal report'],
             reconnect: ['other', 'Reconnection requested'],
             damage: ['other', 'Cable damage reported'],
         };
@@ -3824,25 +3778,15 @@
         }
 
         function appendTownUpdate(town) {
-            const areas = restoration.areas.filter(a => a.town === +town);
-            if (areas.length) {
-                planBox.append(helper('p', areas.map(a => a.text).join(' ')));
+            const areas = restoration.areas.filter(area => area.town === +town);
+            planBox.append(helper('p', areas.map(area => area.text).join(' ')));
+            if (!areaRestored(town)) {
                 planBox.append(helper('small', restoration.notice));
-            } else {
-                planBox.append(helper('p', 'RMLD did not list this town among its focus areas.'));
             }
-            const afternoon = B.afternoonOutage;
-            if (afternoon?.town === +town) {
-                const streets = shown.filter(afternoonAt).map(row => row.label.split(' · ')[0]);
-                addPlanLine('2 PM shutoff · Restored', streets.join(', '));
-                planBox.append(helper('small', afternoon.signals));
-            }
-
-            const community = B.townNotes[town]?.community;
-            if (community) {
-                addPlanLine('Community reports · Unverified', community);
-            }
-            planBox.append(helper('small', restoration.service));
+            planBox.append(
+                helper('p', restoration.service),
+                helper('small', restoration.emergency)
+            );
         }
 
         function appendEarlierMap(town, row, nearby) {
@@ -3901,6 +3845,18 @@
 
         /** Return true when the planned outage is the only relevant notice. */
         function appendPlannedWork(town, row, focusOutage) {
+            const earlier = B.earlierPlannedOutage;
+            if (+town === earlier?.town && row?.key === 'SUMMER AVENUE|WALNUT STREET') {
+                const history = helper('small', 'Earlier outage · ' + earlier.window + ' · ');
+                history.append(
+                    link('Reading Recap’s map', earlier.recap.url),
+                    ' · ',
+                    link('Town update', earlier.townRecovery.url)
+                );
+                planBox.append(history);
+                return true;
+            }
+
             if (+town !== outage?.town) {
                 return false;
             }
@@ -3911,18 +3867,6 @@
 
             if (row.kind === 'scheduled') {
                 planBox.append(helper('p', outage.reason), helper('small', outage.sideStreets));
-                return true;
-            }
-
-            const earlier = B.earlierPlannedOutage;
-            if (earlier && row.key === 'SUMMER AVENUE|WALNUT STREET') {
-                const history = helper('small', 'Earlier outage · ' + earlier.window + ' · ');
-                history.append(
-                    link('Reading Recap’s map', earlier.recap.url),
-                    ' · ',
-                    link('Town update', earlier.townRecovery.url)
-                );
-                planBox.append(history);
                 return true;
             }
 
@@ -3981,79 +3925,50 @@
             return area.label + ' (listed under ' + listed + ', mapped in ' + mapped + ')';
         }
 
-        function appendCrewHistory(town, row, nearby) {
-            if (row) {
-                const area = crewAt(row);
-                if (area) {
-                    addPlanLine(
-                        bulletin,
-                        tags[area.status][1].split(' · ')[0] + ' — ' + area.label + '.'
-                    );
-                } else if (row.kind === 'reconnect') {
-                    addPlanLine(
-                        bulletin,
-                        'Individual service repairs follow area restoration. RMLD expected ' +
-                            'them toward the end of the 72-hour window.'
-                    );
-                } else if (
-                    !nearby &&
-                    [
-                        'reported',
-                        'report',
-                        'out',
-                        'wire',
-                        'work',
-                        'damage',
-                        'ask',
-                        'mixed',
-                        'cleared',
-                        'tree',
-                    ].includes(row.kind)
-                ) {
-                    addPlanLine(bulletin, crewPlan.unlisted);
-                }
-            } else {
-                const history = helper('strong', bulletin);
-                if (crewPlan.url) {
-                    history.replaceChildren(link(bulletin, crewPlan.url));
-                }
-                planBox.append(history);
-                const areas = crewPlan.areas.filter(a => a.town === +town || a.mapTown === +town);
-                for (const status of ['restored', 'complete', 'progress', 'enroute', 'evening']) {
-                    const list = areas.filter(area => area.status === status).map(crewAreaLabel);
-                    if (list.length) {
-                        addPlanLine(tags[status][1].split(' · ')[0], list.join(' · '));
-                    }
-                }
-                planBox.append(helper('small', crewPlan.notice));
+        // Keep the earlier crew details only where they still agree with the report.
+        function appendCrewHistory(row) {
+            const area = crewAt(row);
+            if (area && area.status === row.kind) {
+                addPlanLine(
+                    bulletin,
+                    tags[area.status][1].split(' · ')[0] + ' — ' + crewAreaLabel(area)
+                );
             }
         }
 
         function showPlan(town, row, focusOutage = false) {
             planBox.replaceChildren();
             const service = $('#service');
-            service.open = row?.kind === 'reconnect';
+            service.open = row?.kind === 'reconnect' || row?.kind === 'individual';
+            const serviceKinds = ['restored', 'back', 'partial', 'remaining', 'reconnect', 'individual'];
             service.hidden =
                 focusOutage ||
                 !crewPlan ||
-                (!!row &&
-                    !['restored', 'back', 'partial', 'remaining', 'reconnect'].includes(row.kind));
+                (!!row && !areaRestored(town) && !serviceKinds.includes(row.kind));
 
             const plannedOnly = appendPlannedWork(town, row, focusOutage);
-            if (afternoonAt(row)) {
-                planBox.append(helper('p', B.afternoonOutage.reason));
-            }
-            if (restoration && !row && !focusOutage) {
-                appendTownUpdate(town);
-            }
-            const nearby = row && caseAt(row);
-            if (utility && !focusOutage && (!row || nearby)) {
-                appendEarlierMap(town, row, nearby);
+            if (restoration && !focusOutage) {
+                if (!row) {
+                    appendTownUpdate(town);
+                } else if (row.kind === 'areaRestored' || (areaRestored(town) && !row.kind)) {
+                    addPlanLine(
+                        'RMLD · ' + restoration.time,
+                        'All area outages in ' + townName(town) +
+                            ' were restored. Individual service may still be out.'
+                    );
+                } else if (afternoonAt(row)) {
+                    planBox.append(helper('p', B.afternoonOutage.reason));
+                } else if (focusAt(row) && category(row) === 'repair') {
+                    planBox.append(helper('small', restoration.notice));
+                }
             }
 
-            // A newer street update supersedes the old plan and its generic time estimate.
-            if (crewPlan && !plannedOnly && !(row && focusAt(row))) {
-                appendCrewHistory(town, row, nearby);
+            const nearby = row && caseAt(row);
+            if (utility && !focusOutage && ((!row && !restoration) || nearby)) {
+                appendEarlierMap(town, row, nearby);
+            }
+            if (crewPlan && row && !plannedOnly && !focusAt(row)) {
+                appendCrewHistory(row);
             }
             planBox.hidden = !planBox.childElementCount;
         }
@@ -4139,8 +4054,11 @@
             if (row.kind) {
                 return tag(row);
             }
+            if (areaRestored(row.town)) {
+                return 'Area restored · Individual service unknown';
+            }
             if (caseAt(row)) {
-                return 'Nearby outage · Power unknown';
+                return 'Earlier nearby outage · Power unknown';
             }
             if (+row.town === outage?.town && (outage.connections[row.key] || recapMatch(row))) {
                 return 'Near planned work · Power unknown';
@@ -4169,7 +4087,10 @@
                 current ? tone(row) : recapMatch(row) ? '#923366' : '#416074'
             );
             showPlan(row.town, row);
-            $('#note').textContent = row.note || 'Power status is unknown.';
+            const fallback = areaRestored(row.town)
+                ? 'No separate report for this street.'
+                : 'Power status is unknown.';
+            $('#note').textContent = row.note || fallback;
             // Show a newer restoration before the historical crew plan it supersedes.
             if (
                 focusAt(row) ||
@@ -4271,7 +4192,7 @@
             if (row.isTown) {
                 return 6;
             }
-            if (row.kind === 'scheduled') {
+            if (row.kind === 'scheduled' || row.kind === 'areaRestored') {
                 return 4;
             }
             if (row.kind) {
@@ -4327,7 +4248,7 @@
                     status.style.color = tone(row);
                     btn.append(status);
                 } else if (!row.isTown && caseAt(row)) {
-                    btn.append(helper('small', 'Nearby outage · Power unknown'));
+                    btn.append(helper('small', 'Earlier nearby outage · Power unknown'));
                 } else if (recapMatch(row)) {
                     btn.append(helper('small', 'Reading Recap · Approximate area'));
                 }
@@ -4417,6 +4338,9 @@
         function openPlannedLink() {
             if (outage && location.hash === '#planned') {
                 chooseTown(outage.town, true);
+            } else if (B.eveningOutage && location.hash === '#planned') {
+                // An older shared link should open the town's latest status.
+                chooseTown(B.eveningOutage.town);
             } else {
                 draw();
             }

@@ -24,7 +24,7 @@ const { pathToFileURL } = require('url');
         assert.deepEqual(failures, []);
 
         const count = require('./reports.json').reports.length;
-        assert.equal(count, 94);
+        assert.equal(count, 95);
         assert.equal(await p.locator('.pin').count(), count);
 
         // Export the overview and a separate image for each town.
@@ -120,14 +120,15 @@ const { pathToFileURL } = require('url');
         assert.equal(await p.locator('.pin').count(), 10);
         await p.locator('#fit').click();
 
+        for (const name of ['Outages', 'Planned']) {
+            assert.equal(await p.getByRole('button', { name, exact: true }).count(), 0);
+        }
         for (const [name, n] of [
             ['Wires', 4],
             ['Signals', 3],
-            ['Outages', 10],
-            ['Planned', 1],
-            ['RMLD', 76],
-            ['Repairs', 18],
-            ['Restoration', 50],
+            ['RMLD', 80],
+            ['Repairs', 14],
+            ['Restoration', 62],
         ]) {
             await p.getByRole('button', { name, exact: true }).click();
             const ids = await p

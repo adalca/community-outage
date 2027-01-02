@@ -32,7 +32,15 @@ function afternoonAt(row) {
     }
 }
 
+function areaRestored(town) {
+    return B.restoration?.restoredTowns?.includes(+town);
+}
+
 function roadLimit(row) {
+    // Main Street also has separate reports for signals and the 2 PM outage.
+    if (row.kind === 'areaRestored' && +row.town === B.eveningOutage?.town) {
+        return B.eveningOutage.limits[row.key] || crewAt(row);
+    }
     if (row.kind === 'scheduled') {
         return B.plannedOutage?.limits[row.key];
     }
@@ -520,7 +528,7 @@ function drawBaseMap(view) {
                 ? '#7440ae'
                 : recapMatch(target)
                   ? '#b25887'
-                  : afternoonAt(target)
+                  : afternoonAt(target) || target.kind === 'areaRestored'
                     ? '#10775b'
                     : '#118897';
         c.stroke();

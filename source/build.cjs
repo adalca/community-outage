@@ -205,6 +205,7 @@ function sideStreetEntry(line, reverse) {
 // the route and the pin to the matching report, never to the entire street.
 for (const [outage, kind] of [
     [batch.afternoonOutage, 'restored'],
+    [batch.eveningOutage, 'areaRestored'],
     [batch.plannedOutage, 'scheduled'],
 ]) {
     if (!outage) {

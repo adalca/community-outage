@@ -1093,12 +1093,6 @@
             <p id="latestNotice" hidden></p>
             <p id="plannedNotice" hidden></p>
             <p>
-                <b>Dec 31, 4 PM ET.</b>
-                <span id="planNotice"></span>
-                RMLD expects individual service repairs after area restoration, toward the end of
-                that window.
-            </p>
-            <p>
                 Comment times are Eastern. A resident reporting power back may only be describing
                 their own home.
             </p>
@@ -1315,6 +1309,8 @@
             focus: ['#96550a', 'RMLD focus area'],
             active: ['#ad3329', 'RMLD area outage'],
             unknown: ['#53697a', 'Power unknown'],
+            areaRestored: ['#10775b', 'Area restored by RMLD'],
+            individual: ['#53697a', 'Individual service unconfirmed'],
             scheduled: ['#7440ae', 'Planned · ' + B.plannedOutage?.window],
             assigned: ['#96550a', 'Line crew assigned'],
             queued: ['#96550a', 'Awaiting crew'],
@@ -1377,18 +1373,18 @@
                 'This snapshot combines community reports with RMLD updates. Reading ' +
                 'Recap estimates street locations. ';
             $('#bulletin').hidden = $('#wireNote').hidden = false;
-            $('#planNotice').textContent = B.crewPlan?.notice || '';
             if (B.restoration) {
                 const latest = $('#latestNotice');
                 latest.hidden = false;
 
-                latest.textContent =
-                    'RMLD · ' +
-                    B.restoration.time +
-                    ' · ' +
-                    B.restoration.notice +
-                    ' ' +
-                    B.restoration.service;
+                latest.textContent = [
+                    'RMLD · ' + B.restoration.time + '.',
+                    ...B.restoration.areas.map(area => area.text),
+                    B.restoration.notice,
+                    B.restoration.service,
+                    B.restoration.emergency,
+                    B.restoration.contact,
+                ].join(' ');
             }
             if (B.plannedOutage) {
                 const o = B.plannedOutage;
@@ -1450,7 +1446,15 @@
                     'remaining',
                 ].includes(r.kind),
             Restoration: r =>
-                ['mixed', 'partial', 'back', 'restored', 'unaffected', 'remaining'].includes(r.kind),
+                [
+                    'mixed',
+                    'partial',
+                    'back',
+                    'restored',
+                    'areaRestored',
+                    'unaffected',
+                    'remaining',
+                ].includes(r.kind),
             Questions: r => r.kind === 'ask',
             Wires: r => r.kind === 'wire' || wireHistory(r),
             Signals: r => r.kind === 'signal',
@@ -1486,6 +1490,9 @@
         function detailNote(r) {
             if (r.kind === 'scheduled') {
                 return r.note + ' ' + B.plannedOutage.sideStreets;
+            }
+            if (r.kind === 'areaRestored') {
+                return r.note + ' ' + B.restoration.service;
             }
             if (afternoonAt(r)) {
                 return r.note + ' ' + B.afternoonOutage.reason;
@@ -2009,7 +2016,7 @@
                     : B.pasted
                       ? 'Selected community comments only. Missing areas may still be out. ' +
                         'Original post times unavailable.'
-                      : visible.some(r => r.kind === 'wire')
+                      : visible.some(r => r.kind === 'wire' || wireHistory(r))
                         ? 'Stay at least 35 feet from downed lines. Call RMLD immediately at ' +
                           '781-942-6598.'
                         : 'RMLD update and community comments. Several pins may refer to the ' +
